@@ -4,7 +4,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 
 ## Features
 
-- Silvertel Ag9705-FL 802.3af PoE for power and Ethernet data from a UniFi switch, with about 4 hours of LiPo backup
+- Silvertel Ag9705-FL 802.3af PoE for power and Ethernet data from a UniFi switch, with a 2500 mAh LiPo for about 4 hours of backup
 - SHT45 temperature and humidity, VEML7700 ambient light
 - Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome)
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, with off / heat / cool / auto
@@ -20,4 +20,4 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 | `hardware/pcb/` | Schematic and PCB design files |
 | `hardware/cad/` | Enclosure and other 3D CAD, plus STEP/STL exports |
 
-Product choices are recorded in [docs/requirements.md](docs/requirements.md). Cell size is still selected during design.
+Product choices are recorded in [docs/requirements.md](docs/requirements.md). The charger, power path, and enclosure outline are still selected during design.

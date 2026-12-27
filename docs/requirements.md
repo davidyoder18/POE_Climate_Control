@@ -18,8 +18,11 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - The same cable carries Ethernet data to Home Assistant. Wi-Fi is not the primary link
 - Processor is an ESP32-S3-WROOM-1-N16R8. Ethernet controller is a WIZnet W5500
 - Heat and cool calls use two Omron G5Q-1A4 DC5 relays: sealed, normally open, 5 V coil at 40 mA, contacts rated 10 A at 125 VAC
+- Backup cell is a protected single-cell 2500 mAh LiPo
 
-Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the dimmed display, the W5500, and one relay coil.
+Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
+
+The 4 hour budget uses the published display current of 63 mA at 3.3 V, because a dimmed-backlight current is not published. It also uses about 81 mA for the ESP32-S3 at 160 MHz with peripheral clocks on, 65 mA for the W5500 if the Ethernet link is down, or 132 mA if the link stays up, and 40 mA at 5 V for one relay coil. After regulator loss, 80 percent usable capacity, and cell aging, that is about 1650 mAh with the link down and about 2050 mAh with the link up. The 2500 mAh cell covers the higher case.
 
 UniFi switches source standard 802.3af/at. The Ag9705-FL presents Class 3 when a 249 Ω ±1% resistor is fitted between CP1 and CP2, and it outputs isolated 5 V at up to 1.8 A. That 5 V rail feeds the LiPo charger, the relay coils, and a 3.3 V regulator for the ESP, display, sensors, and Ethernet controller.
 
@@ -28,10 +31,10 @@ The Ag9705-FL extracts power only. Data uses the same RJ45. The board needs magn
 ## Power
 
 - Primary power is 802.3af Class 3 PoE from a UniFi switch, through a Silvertel Ag9705-FL. The module is 56 × 19 × 14 mm, through-hole, and the board takes its isolated 5 V output.
-- A LiPo charges from the PoE supply while PoE is present.
+- A protected 2500 mAh single-cell LiPo charges from the PoE supply while PoE is present.
 - The power path switches to the battery without resetting the controller.
 - Battery power includes the relay coils, not only the logic and the display.
-- Cell capacity is chosen to meet the 4 hour target. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it. The W5500 draws about 132 mA typical at 3.3 V while transmitting on a 100 M link.
+- The 2500 mAh cell is sized for about 4 hours. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it. The W5500 draws about 65 mA with no link and about 132 mA typical at 3.3 V while transmitting on a 100 M link.
 
 ## Sensing
 
@@ -95,5 +98,6 @@ These follow from the decisions above. They are not product choices anymore, but
 - RJ45 jack and magnetics for the Ag9705-FL, plus the 470 µF output capacitor the datasheet requires
 - W5500 crystal, magnetics connection, and link LEDs
 - Relay coil drivers, flyback diodes, and the HVAC terminal block
-- LiPo capacity that holds the 4 hour dimmed-display target with one 40 mA coil energized
+- LiPo charger and power-path circuit for the 2500 mAh cell, including switchover when PoE drops
+- Cell outline and connector, once a 2500 mAh pouch that fits the enclosure is chosen
 - Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box
