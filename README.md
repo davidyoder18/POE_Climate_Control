@@ -6,7 +6,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 
 - SDaPo DP1435-5V 802.3af PoE for power and Ethernet data from a UniFi switch, with a 2500 mAh LiPo for about 4 hours of backup
 - SHT45 temperature and humidity, VEML7700 ambient light
-- Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome), connected by the 15-pin GH1.25 cable
+- Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome), connected by a 15-pin GH-to-GH cable to a JST SM15B-GHS-TB
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, with off / heat / cool / auto
 - ESP32-S3-WROOM-1-N16R8, WIZnet W5500, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
 - Setpoints retained across power cycles

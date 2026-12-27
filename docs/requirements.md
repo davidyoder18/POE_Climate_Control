@@ -12,7 +12,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - On PoE loss, the battery keeps the controller, display, sensors, and relay coils running so an active call continues
 - Backup target is about 4 hours with the display dimmed
 - Waveshare 3.5 inch Capacitive Touch LCD: 320×480 IPS, ST7796S over SPI, FT6336U touch over I2C
-- Display connection is the module's 15-pin GH1.25 connector and the GH1.25 cable shipped with it
+- Display connection is the module's 15-pin GH1.25 connector, a 15-pin GH-to-GH cable, and a JST SM15B-GHS-TB on the board
 - Sensirion SHT45 for temperature and humidity, Vishay VEML7700 for ambient light
 - Mounts on a US single-gang box. The faceplate is larger than the opening so the 3.5 inch screen fits
 - PoE module is an SDaPo DP1435-5V: IEEE 802.3af, isolated 5.15 V typical, 12.4 W, bridges on the module, Class 0
@@ -59,6 +59,8 @@ Light is available for display brightness and as a Home Assistant sensor. Temper
 - ESPHome drives it with `mipi_spi` model `ST7796` and touchscreen platform `ft63x6`
 - Module outline is 61.00 × 92.44 mm. Active area is 48.96 × 73.44 mm. Supply is 3.3 V
 - The board connects through the 15-pin GH1.25 connector. That connector carries VCC, GND, SPI, LCD chip select, data/command, reset, backlight, and the touch I2C, interrupt, and reset pins. The 3V3 pin stays unused. SD_CS stays unused. The 18-pin FPC is unused
+- The board header is a JST SM15B-GHS-TB: 15 circuits, 1.25 mm pitch, side entry, surface mount, locking, 1 A and 50 V per contact. It stands 4.25 mm above the board and is 22.00 mm long. The cable mates with a GHR-15V-S housing on each end
+- The cable is a 15-pin GH-to-GH cable, wired pin 1 to pin 1. The GH1.25 cable shipped with the display is GH-to-Dupont and is not used
 - VCC is fed from the 3.3 V rail so the display logic matches the ESP32-S3
 - Local view of measured temperature and humidity
 - Local adjustment of the heat and cool setpoints
@@ -106,7 +108,7 @@ This repository is the home for the whole design:
 
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
-- Board-side 15-pin GH1.25 receptacle for the Waveshare display cable
+- Length of the 15-pin GH-to-GH display cable, once the enclosure is chosen
 - SM13126PEL termination, W5500 center-tap bias, 25 MHz crystal, and RJHSE-5381 LED resistors
 - DP1435-5V output decoupling capacitor. The datasheet calls for one output capacitor and does not give its value. An optional LC filter for lower ripple uses 330 µF
 - Relay coil drivers, flyback diodes, and the HVAC terminal block
