@@ -1,0 +1,28 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# ESPHome and PlatformIO
+.pio/
+**/.esphome/
+secrets.yaml
+
+# KiCad local files
+*-backups/
+fp-info-cache
+*.kicad_prl
+~*.lck
+_autosave*
+
+# CAD backups
+*.FCStd1
+*.FCBak
+*.bak
+
+# Build output
+build/
+dist/
