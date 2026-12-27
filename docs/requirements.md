@@ -17,6 +17,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - PoE module is a Silvertel Ag9705-FL: IEEE 802.3af, isolated 5 V, 9 W, bridges on the module, Class 3 set by a 249 Ω resistor
 - The same cable carries Ethernet data to Home Assistant. Wi-Fi is not the primary link
 - Processor is an ESP32-S3-WROOM-1-N16R8. Ethernet controller is a WIZnet W5500
+- Heat and cool calls use two Omron G5Q-1A4 DC5 relays: sealed, normally open, 5 V coil at 40 mA, contacts rated 10 A at 125 VAC
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the dimmed display, the W5500, and one relay coil.
 
@@ -51,9 +52,10 @@ Light is available for display brightness and as a Home Assistant sensor. Temper
 
 ## Outputs
 
-- Two relay outputs, exposed individually to Home Assistant
-- Heat call and cool call, as dry contacts
-- Contacts sized for a 24 VAC class 2 HVAC circuit, with margin above a typical thermostat load
+- Two Omron G5Q-1A4 DC5 relays, exposed individually to Home Assistant
+- Heat call and cool call, as dry contacts on the normally-open terminals
+- Contacts rated 10 A at 125 VAC, used on a 24 VAC class 2 HVAC circuit
+- Each 5 V coil draws 40 mA. The ESP32-S3 drives each coil through a transistor, with a flyback diode across the coil
 - On-device logic drives the relays from mode, setpoints, and measured temperature
 - Home Assistant can change mode and setpoints. It does not have to turn the relays on itself for normal operation
 
@@ -92,6 +94,6 @@ These follow from the decisions above. They are not product choices anymore, but
 - Display connector on the board: the Waveshare module's 15-pin header or 18-pin FPC
 - RJ45 jack and magnetics for the Ag9705-FL, plus the 470 µF output capacitor the datasheet requires
 - W5500 crystal, magnetics connection, and link LEDs
-- Relay whose contacts are appropriate for 24 VAC class 2
-- LiPo capacity that holds the 4 hour dimmed-display target with one coil energized
+- Relay coil drivers, flyback diodes, and the HVAC terminal block
+- LiPo capacity that holds the 4 hour dimmed-display target with one 40 mA coil energized
 - Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box
