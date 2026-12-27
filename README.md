@@ -6,7 +6,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 
 - 802.3af PoE from a UniFi switch, with about 4 hours of LiPo backup
 - SHT45 temperature and humidity, VEML7700 ambient light
-- 3.5 inch capacitive touch display
+- Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome)
 - Heat and cool calls on 24 VAC dry-contact relays, with off / heat / cool / auto
 - Home Assistant integration via ESPHome
 - Setpoints retained across power cycles
@@ -20,4 +20,4 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 | `hardware/pcb/` | Schematic and PCB design files |
 | `hardware/cad/` | Enclosure and other 3D CAD, plus STEP/STL exports |
 
-Product choices are recorded in [docs/requirements.md](docs/requirements.md). Display module, PoE module, relay, and cell size are still selected during design.
+Product choices are recorded in [docs/requirements.md](docs/requirements.md). PoE module, relay, and cell size are still selected during design.

@@ -11,7 +11,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Both relays are dry contacts on a 24 VAC HVAC control circuit
 - On PoE loss, the battery keeps the controller, display, sensors, and relay coils running so an active call continues
 - Backup target is about 4 hours with the display dimmed
-- 3.5 inch capacitive touch display
+- Waveshare 3.5 inch Capacitive Touch LCD: 320×480 IPS, ST7796S over SPI, FT6336U touch over I2C
 - Sensirion SHT45 for temperature and humidity, Vishay VEML7700 for ambient light
 - Mounts on a US single-gang box. The faceplate is larger than the opening so the 3.5 inch screen fits
 - PoE is IEEE 802.3af Class 3, with an isolated 5 V output into the board, so a UniFi PoE switch can power it
@@ -26,7 +26,7 @@ UniFi switches source standard 802.3af/at. The powered device presents Class 3 a
 - A LiPo charges from the PoE supply while PoE is present.
 - The power path switches to the battery without resetting the controller.
 - Battery power includes the relay coils, not only the logic and the display.
-- Cell capacity is chosen to meet the 4 hour target once the display current is known.
+- Cell capacity is chosen to meet the 4 hour target. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it.
 
 ## Sensing
 
@@ -37,7 +37,9 @@ Light is available for display brightness and as a Home Assistant sensor. Temper
 
 ## Display
 
-- 3.5 inch capacitive touch screen
+- Waveshare 3.5 inch Capacitive Touch LCD (ST7796S + FT6336U)
+- ESPHome drives it with `mipi_spi` model `ST7796` and touchscreen platform `ft63x6`
+- Module outline is 61.00 × 92.44 mm. Active area is 48.96 × 73.44 mm. Supply is 3.3 V
 - Local view of measured temperature and humidity
 - Local adjustment of the heat and cool setpoints
 - Local selection of off, heat, cool, and auto
@@ -80,7 +82,7 @@ This repository is the home for the whole design:
 
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
-- Capacitive 3.5 inch display module with a controller ESPHome already supports
+- Display connector on the board: the Waveshare module's 15-pin header or 18-pin FPC
 - Isolated 5 V 802.3af Class 3 PoE module
 - Relay whose contacts are appropriate for 24 VAC class 2
 - LiPo capacity that holds the 4 hour dimmed-display target with one coil energized
