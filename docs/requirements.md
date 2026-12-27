@@ -16,8 +16,9 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Mounts on a US single-gang box. The faceplate is larger than the opening so the 3.5 inch screen fits
 - PoE module is a Silvertel Ag9705-FL: IEEE 802.3af, isolated 5 V, 9 W, bridges on the module, Class 3 set by a 249 Ω resistor
 - The same cable carries Ethernet data to Home Assistant. Wi-Fi is not the primary link
+- Processor is an ESP32-S3-WROOM-1-N16R8. Ethernet controller is a WIZnet W5500
 
-Heat and cool are not called at the same time. Battery sizing assumes the ESP, the dimmed display, and one relay coil.
+Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the dimmed display, the W5500, and one relay coil.
 
 UniFi switches source standard 802.3af/at. The Ag9705-FL presents Class 3 when a 249 Ω ±1% resistor is fitted between CP1 and CP2, and it outputs isolated 5 V at up to 1.8 A. That 5 V rail feeds the LiPo charger, the relay coils, and a 3.3 V regulator for the ESP, display, sensors, and Ethernet controller.
 
@@ -29,7 +30,7 @@ The Ag9705-FL extracts power only. Data uses the same RJ45. The board needs magn
 - A LiPo charges from the PoE supply while PoE is present.
 - The power path switches to the battery without resetting the controller.
 - Battery power includes the relay coils, not only the logic and the display.
-- Cell capacity is chosen to meet the 4 hour target. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it.
+- Cell capacity is chosen to meet the 4 hour target. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it. The W5500 draws about 132 mA typical at 3.3 V while transmitting on a 100 M link.
 
 ## Sensing
 
@@ -58,8 +59,10 @@ Light is available for display brightness and as a Home Assistant sensor. Temper
 
 ## Home Assistant
 
-- Firmware is ESPHome
-- Home Assistant is reached over Ethernet on the PoE cable
+- Firmware is ESPHome on an ESP32-S3-WROOM-1-N16R8, with PSRAM enabled for LVGL
+- Home Assistant is reached over Ethernet on the PoE cable, through a W5500
+- GPIO35, GPIO36, and GPIO37 stay unused. The N16R8 module uses them for octal PSRAM
+- The display and the W5500 may share one hardware SPI bus, each with its own chip select
 - Sensors, mode, both setpoints, and both relays are entities in Home Assistant
 - The device still enforces setpoints if Home Assistant or the Ethernet link is unreachable
 
@@ -88,8 +91,7 @@ These follow from the decisions above. They are not product choices anymore, but
 
 - Display connector on the board: the Waveshare module's 15-pin header or 18-pin FPC
 - RJ45 jack and magnetics for the Ag9705-FL, plus the 470 µF output capacitor the datasheet requires
-- Ethernet controller. ESPHome supports W5500 over SPI on ESP32-S3, and LAN8720 over RMII on the original ESP32. The 3.5 inch LVGL display points at an ESP32-S3 with PSRAM, which makes W5500 the matching controller
-- Battery budget must include the Ethernet controller. A W5500 draws on the order of 130 mA at 3.3 V while the link is up
+- W5500 crystal, magnetics connection, and link LEDs
 - Relay whose contacts are appropriate for 24 VAC class 2
 - LiPo capacity that holds the 4 hour dimmed-display target with one coil energized
 - Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box
