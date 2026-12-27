@@ -8,7 +8,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 - SHT45 temperature and humidity, VEML7700 ambient light
 - Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome)
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, with off / heat / cool / auto
-- ESP32-S3-WROOM-1-N16R8 and WIZnet W5500, Home Assistant via ESPHome over Ethernet
+- ESP32-S3-WROOM-1-N16R8, WIZnet W5500, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
 - Setpoints retained across power cycles
 
 ## Repository layout
@@ -20,4 +20,4 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 | `hardware/pcb/` | Schematic and PCB design files |
 | `hardware/cad/` | Enclosure and other 3D CAD, plus STEP/STL exports |
 
-Product choices are recorded in [docs/requirements.md](docs/requirements.md). The 3.3 V buck-boost, the 5 V coil boost, and the enclosure outline are still selected during design.
+Product choices are recorded in [docs/requirements.md](docs/requirements.md). The cell pouch and the enclosure outline are still selected during design.

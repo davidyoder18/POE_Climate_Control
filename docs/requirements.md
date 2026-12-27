@@ -20,6 +20,8 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Heat and cool calls use two Omron G5Q-1A4 DC5 relays: sealed, normally open, 5 V coil at 40 mA, contacts rated 10 A at 125 VAC
 - Backup cell is a protected single-cell 2500 mAh LiPo
 - Charger and power path is a TI BQ24074, charging at 500 mA
+- 3.3 V rail is a TPS63021 buck-boost. 5 V relay-coil rail is a TPS61023 boost
+- Ethernet magnetics are a Bourns SM13126PEL. The jack is an Amphenol RJHSE-5381: shielded, right-angle, no magnetics, all 8 contacts, with link LEDs
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -27,9 +29,11 @@ The 4 hour budget uses the published display current of 63 mA at 3.3 V, because 
 
 UniFi switches source standard 802.3af/at. The Ag9705-FL presents Class 3 when a 249 Ω ±1% resistor is fitted between CP1 and CP2, and it outputs isolated 5 V at up to 1.8 A. That 5 V rail feeds the BQ24074. While PoE is present, the BQ24074 powers the system output and charges the LiPo at 500 mA. With a 5 V input, the system output is regulated to 4.4 V. When PoE drops, the battery feeds that system output.
 
-The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a buck-boost for the 3.3 V rail used by the ESP, display, sensors, and W5500. The 5 V relay coils need a boost from the system rail, because the battery falls below the coil voltage.
+The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a TPS63021. That converter makes the 3.3 V rail for the ESP, display, sensors, and W5500. Its input range is 1.8 V to 5.5 V, and it can supply 2 A at 3.3 V when the input is above 2.5 V. The 3.3 V load is about 280 mA.
 
-The Ag9705-FL extracts power only. Data uses the same RJ45. The board needs magnetics on the data pairs, an Ethernet controller that ESPHome supports, and both Alternative A and Alternative B powering.
+A TPS61023 boosts the same system rail to 5 V for the relay coils. One coil draws 40 mA.
+
+The Ag9705-FL extracts power only. Data uses the same RJ45. A Bourns SM13126PEL sits between the W5500 and the jack. It is a 10/100 transformer rated for 350 mA PoE, with center taps on both the W5500 side and the cable side. The cable-side taps feed the Ag9705-FL for Alternative A. The jack's spare pairs feed Alternative B. The jack is an Amphenol RJHSE-5381. It has no magnetics and no termination resistors on the spare pairs, and each contact is rated 1.5 A. Its LEDs show link and activity. The W5500 uses a 25 MHz crystal, following the WIZnet external-transformer schematic.
 
 ## Power
 
@@ -37,6 +41,7 @@ The Ag9705-FL extracts power only. Data uses the same RJ45. The board needs magn
 - A protected 2500 mAh single-cell LiPo charges from the PoE supply while PoE is present.
 - A BQ24074 charges the cell at 500 mA and switches the system output to the battery when PoE drops, without resetting the controller.
 - The BQ24074 system output is 4.4 V while the 5 V PoE rail is present.
+- A TPS63021 makes 3.3 V from the system rail. A TPS61023 makes 5 V for the relay coils.
 - Battery power includes the relay coils, not only the logic and the display.
 - The 2500 mAh cell is sized for about 4 hours. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it. The W5500 draws about 65 mA with no link and about 132 mA typical at 3.3 V while transmitting on a 100 M link.
 
@@ -99,11 +104,11 @@ This repository is the home for the whole design:
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
 - Display connector on the board: the Waveshare module's 15-pin header or 18-pin FPC
-- RJ45 jack and magnetics for the Ag9705-FL, plus the 470 µF output capacitor the datasheet requires
-- W5500 crystal, magnetics connection, and link LEDs
+- SM13126PEL termination, W5500 center-tap bias, 25 MHz crystal, and RJHSE-5381 LED resistors
+- Ag9705-FL 470 µF output capacitor
 - Relay coil drivers, flyback diodes, and the HVAC terminal block
 - BQ24074 charge-current resistor for 500 mA, plus the input and output capacitors from the datasheet
-- 3.3 V buck-boost from the BQ24074 system output
-- 5 V boost for the relay coils
+- TPS63021 inductor and capacitors from the datasheet
+- TPS61023 feedback resistors for 5 V, plus its inductor and capacitors
 - Cell outline and connector, once a 2500 mAh pouch that fits the enclosure is chosen
 - Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box
