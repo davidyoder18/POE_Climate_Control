@@ -8,7 +8,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 - SHT45 temperature and humidity, VEML7700 ambient light
 - Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome), connected by a 15-pin GH-to-GH cable to a JST SM15B-GHS-TB
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, with off / heat / cool / auto
-- ESP32-S3-WROOM-1-N16R8, WIZnet W5500, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
+- ESP32-S3-WROOM-1-N16R8, WIZnet W5500 with an Abracon ABM8 25 MHz crystal, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
 - Setpoints retained across power cycles
 
 ## Repository layout

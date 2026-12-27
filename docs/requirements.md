@@ -23,6 +23,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Charger and power path is a TI BQ24074, charging at 500 mA
 - 3.3 V rail is a TPS63021 buck-boost. 5 V relay-coil rail is a TPS61023 boost
 - Ethernet magnetics are a Bourns SM13126PEL. The jack is an Amphenol RJHSE-5381: shielded, right-angle, no magnetics, all 8 contacts, with link LEDs
+- W5500 analog parts follow the WIZnet external-transformer schematic, with the PoE taps feeding the DP1435-5V. The crystal is an Abracon ABM8-25.000MHZ-D4Y-T
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -34,7 +35,13 @@ The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a T
 
 A TPS61023 boosts the same system rail to 5 V for the relay coils. One coil draws 40 mA.
 
-The DP1435-5V extracts power only. Data uses the same RJ45. A Bourns SM13126PEL sits between the W5500 and the jack. It is a 10/100 transformer rated for 350 mA PoE, with center taps on both the W5500 side and the cable side. The cable-side taps feed the DP1435-5V pins VA1 and VA2 for Alternative A. The jack's spare pairs feed pins VB1 and VB2 for Alternative B. The jack is an Amphenol RJHSE-5381. It has no magnetics and no termination resistors on the spare pairs, and each contact is rated 1.5 A. Its LEDs show link and activity. The W5500 uses a 25 MHz crystal, following the WIZnet external-transformer schematic.
+The DP1435-5V extracts power only. Data uses the same RJ45. A Bourns SM13126PEL sits between the W5500 and the jack. It is a 10/100 transformer rated for 350 mA PoE, with center taps on both the W5500 side and the cable side. The cable-side taps feed the DP1435-5V pins VA1 and VA2 for Alternative A. The jack's spare pairs feed pins VB1 and VB2 for Alternative B. Those four PoE nodes carry the 48 V pairs, so they do not use the WIZnet 75 ohm Bob Smith termination. The jack is an Amphenol RJHSE-5381. It has no magnetics and no termination resistors on the spare pairs, and each contact is rated 1.5 A. The shield returns to board ground through 1 nF at 2 kV.
+
+The W5500 analog network follows the WIZnet external-transformer schematic. Each TX and RX line has a 49.9 ohm 1 percent resistor to its device-side center tap. The TX center tap is biased from 3.3 V through 10 ohm. Each RX line has an 82 ohm series resistor and a 6.8 nF DC-blocking capacitor, and the RX center tap goes to ground through 22 nF. TX series damping resistors are 0 ohm. EXRES1 uses 12.4 kohm 1 percent to analog ground. TOCAP uses 4.7 uF. The 1V2O pin uses 10 nF. Digital 3.3 V and analog 3.3 V are separated by a ferrite bead.
+
+The crystal is an Abracon ABM8-25.000MHZ-D4Y-T: 25 MHz, 18 pF load, ±30 ppm, 3.2 × 2.5 mm, −40 °C to +85 °C. Shunt capacitance is 3 pF maximum. Each crystal pin has an 18 pF capacitor to ground, with a 1 Mohm feedback resistor and a 0 ohm series resistor.
+
+The RJHSE-5381 LEDs are green on the right and yellow on the left. The right LED is LED 1: anode on pin 10, cathode on pin 9. The left LED is LED 2: anode on pin 11, cathode on pin 12. LINKLED drives the green LED and ACTLED drives the yellow LED. Each LED has a 330 ohm resistor from 3.3 V. The W5500 LED pins are active low, so the LED lights when the pin pulls the cathode down.
 
 ## Power
 
@@ -109,7 +116,6 @@ This repository is the home for the whole design:
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
 - Length of the 15-pin GH-to-GH display cable, once the enclosure is chosen
-- SM13126PEL termination, W5500 center-tap bias, 25 MHz crystal, and RJHSE-5381 LED resistors
 - DP1435-5V output decoupling capacitor. The datasheet calls for one output capacitor and does not give its value. An optional LC filter for lower ripple uses 330 µF
 - Relay coil drivers, flyback diodes, and the HVAC terminal block
 - BQ24074 charge-current resistor for 500 mA, plus the input and output capacitors from the datasheet
