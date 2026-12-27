@@ -14,7 +14,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Waveshare 3.5 inch Capacitive Touch LCD: 320×480 IPS, ST7796S over SPI, FT6336U touch over I2C
 - Sensirion SHT45 for temperature and humidity, Vishay VEML7700 for ambient light
 - Mounts on a US single-gang box. The faceplate is larger than the opening so the 3.5 inch screen fits
-- PoE module is a Silvertel Ag9705-FL: IEEE 802.3af, isolated 5 V, 9 W, bridges on the module, Class 3 set by a 249 Ω resistor
+- PoE module is an SDaPo DP1435-5V: IEEE 802.3af, isolated 5.15 V typical, 12.4 W, bridges on the module, Class 0
 - The same cable carries Ethernet data to Home Assistant. Wi-Fi is not the primary link
 - Processor is an ESP32-S3-WROOM-1-N16R8. Ethernet controller is a WIZnet W5500
 - Heat and cool calls use two Omron G5Q-1A4 DC5 relays: sealed, normally open, 5 V coil at 40 mA, contacts rated 10 A at 125 VAC
@@ -27,20 +27,20 @@ Heat and cool are not called at the same time. Battery sizing assumes the ESP32-
 
 The 4 hour budget uses the published display current of 63 mA at 3.3 V, because a dimmed-backlight current is not published. It also uses about 81 mA for the ESP32-S3 at 160 MHz with peripheral clocks on, 65 mA for the W5500 if the Ethernet link is down, or 132 mA if the link stays up, and 40 mA at 5 V for one relay coil. After regulator loss, 80 percent usable capacity, and cell aging, that is about 1650 mAh with the link down and about 2050 mAh with the link up. The 2500 mAh cell covers the higher case.
 
-UniFi switches source standard 802.3af/at. The Ag9705-FL presents Class 3 when a 249 Ω ±1% resistor is fitted between CP1 and CP2, and it outputs isolated 5 V at up to 1.8 A. That 5 V rail feeds the BQ24074. While PoE is present, the BQ24074 powers the system output and charges the LiPo at 500 mA. With a 5 V input, the system output is regulated to 4.4 V. When PoE drops, the battery feeds that system output.
+UniFi switches source standard 802.3af/at. The DP1435-5V presents Class 0. Its six-pin package has no class pin, so the class stays at that default. Class 0 asks the switch for the same 12.95 W ceiling as Class 3. The module outputs isolated 5.15 V typical, rated 2.4 A and 12.4 W at 25 °C. That rail feeds the BQ24074. The BQ24074 input operating range is 4.35 V to 10.2 V, so 5.15 V is inside it, including the module's 5 percent line and load regulation and 200 mV peak-to-peak ripple. While PoE is present, the BQ24074 powers the system output and charges the LiPo at 500 mA. With that input, the system output is regulated to 4.4 V. When PoE drops, the battery feeds that system output.
 
 The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a TPS63021. That converter makes the 3.3 V rail for the ESP, display, sensors, and W5500. Its input range is 1.8 V to 5.5 V, and it can supply 2 A at 3.3 V when the input is above 2.5 V. The 3.3 V load is about 280 mA.
 
 A TPS61023 boosts the same system rail to 5 V for the relay coils. One coil draws 40 mA.
 
-The Ag9705-FL extracts power only. Data uses the same RJ45. A Bourns SM13126PEL sits between the W5500 and the jack. It is a 10/100 transformer rated for 350 mA PoE, with center taps on both the W5500 side and the cable side. The cable-side taps feed the Ag9705-FL for Alternative A. The jack's spare pairs feed Alternative B. The jack is an Amphenol RJHSE-5381. It has no magnetics and no termination resistors on the spare pairs, and each contact is rated 1.5 A. Its LEDs show link and activity. The W5500 uses a 25 MHz crystal, following the WIZnet external-transformer schematic.
+The DP1435-5V extracts power only. Data uses the same RJ45. A Bourns SM13126PEL sits between the W5500 and the jack. It is a 10/100 transformer rated for 350 mA PoE, with center taps on both the W5500 side and the cable side. The cable-side taps feed the DP1435-5V pins VA1 and VA2 for Alternative A. The jack's spare pairs feed pins VB1 and VB2 for Alternative B. The jack is an Amphenol RJHSE-5381. It has no magnetics and no termination resistors on the spare pairs, and each contact is rated 1.5 A. Its LEDs show link and activity. The W5500 uses a 25 MHz crystal, following the WIZnet external-transformer schematic.
 
 ## Power
 
-- Primary power is 802.3af Class 3 PoE from a UniFi switch, through a Silvertel Ag9705-FL. The module is 56 × 19 × 14 mm, through-hole, and the board takes its isolated 5 V output.
+- Primary power is 802.3af Class 0 PoE from a UniFi switch, through an SDaPo DP1435-5V. The module is 35.6 × 14.0 × 16.2 mm, through-hole, and the board takes its isolated 5.15 V output.
 - A protected 2500 mAh single-cell LiPo charges from the PoE supply while PoE is present.
 - A BQ24074 charges the cell at 500 mA and switches the system output to the battery when PoE drops, without resetting the controller.
-- The BQ24074 system output is 4.4 V while the 5 V PoE rail is present.
+- The BQ24074 system output is 4.4 V while the 5.15 V PoE rail is present.
 - A TPS63021 makes 3.3 V from the system rail. A TPS61023 makes 5 V for the relay coils.
 - Battery power includes the relay coils, not only the logic and the display.
 - The 2500 mAh cell is sized for about 4 hours. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it. The W5500 draws about 65 mA with no link and about 132 mA typical at 3.3 V while transmitting on a 100 M link.
@@ -105,7 +105,7 @@ These follow from the decisions above. They are not product choices anymore, but
 
 - Display connector on the board: the Waveshare module's 15-pin header or 18-pin FPC
 - SM13126PEL termination, W5500 center-tap bias, 25 MHz crystal, and RJHSE-5381 LED resistors
-- Ag9705-FL 470 µF output capacitor
+- DP1435-5V output decoupling capacitor. The datasheet calls for one output capacitor and does not give its value. An optional LC filter for lower ripple uses 330 µF
 - Relay coil drivers, flyback diodes, and the HVAC terminal block
 - BQ24074 charge-current resistor for 500 mA, plus the input and output capacitors from the datasheet
 - TPS63021 inductor and capacitors from the datasheet
