@@ -19,12 +19,15 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Processor is an ESP32-S3-WROOM-1-N16R8. Ethernet controller is a WIZnet W5500
 - Heat and cool calls use two Omron G5Q-1A4 DC5 relays: sealed, normally open, 5 V coil at 40 mA, contacts rated 10 A at 125 VAC
 - Backup cell is a protected single-cell 2500 mAh LiPo
+- Charger and power path is a TI BQ24074, charging at 500 mA
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
 The 4 hour budget uses the published display current of 63 mA at 3.3 V, because a dimmed-backlight current is not published. It also uses about 81 mA for the ESP32-S3 at 160 MHz with peripheral clocks on, 65 mA for the W5500 if the Ethernet link is down, or 132 mA if the link stays up, and 40 mA at 5 V for one relay coil. After regulator loss, 80 percent usable capacity, and cell aging, that is about 1650 mAh with the link down and about 2050 mAh with the link up. The 2500 mAh cell covers the higher case.
 
-UniFi switches source standard 802.3af/at. The Ag9705-FL presents Class 3 when a 249 Ω ±1% resistor is fitted between CP1 and CP2, and it outputs isolated 5 V at up to 1.8 A. That 5 V rail feeds the LiPo charger, the relay coils, and a 3.3 V regulator for the ESP, display, sensors, and Ethernet controller.
+UniFi switches source standard 802.3af/at. The Ag9705-FL presents Class 3 when a 249 Ω ±1% resistor is fitted between CP1 and CP2, and it outputs isolated 5 V at up to 1.8 A. That 5 V rail feeds the BQ24074. While PoE is present, the BQ24074 powers the system output and charges the LiPo at 500 mA. With a 5 V input, the system output is regulated to 4.4 V. When PoE drops, the battery feeds that system output.
+
+The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a buck-boost for the 3.3 V rail used by the ESP, display, sensors, and W5500. The 5 V relay coils need a boost from the system rail, because the battery falls below the coil voltage.
 
 The Ag9705-FL extracts power only. Data uses the same RJ45. The board needs magnetics on the data pairs, an Ethernet controller that ESPHome supports, and both Alternative A and Alternative B powering.
 
@@ -32,7 +35,8 @@ The Ag9705-FL extracts power only. Data uses the same RJ45. The board needs magn
 
 - Primary power is 802.3af Class 3 PoE from a UniFi switch, through a Silvertel Ag9705-FL. The module is 56 × 19 × 14 mm, through-hole, and the board takes its isolated 5 V output.
 - A protected 2500 mAh single-cell LiPo charges from the PoE supply while PoE is present.
-- The power path switches to the battery without resetting the controller.
+- A BQ24074 charges the cell at 500 mA and switches the system output to the battery when PoE drops, without resetting the controller.
+- The BQ24074 system output is 4.4 V while the 5 V PoE rail is present.
 - Battery power includes the relay coils, not only the logic and the display.
 - The 2500 mAh cell is sized for about 4 hours. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it. The W5500 draws about 65 mA with no link and about 132 mA typical at 3.3 V while transmitting on a 100 M link.
 
@@ -98,6 +102,8 @@ These follow from the decisions above. They are not product choices anymore, but
 - RJ45 jack and magnetics for the Ag9705-FL, plus the 470 µF output capacitor the datasheet requires
 - W5500 crystal, magnetics connection, and link LEDs
 - Relay coil drivers, flyback diodes, and the HVAC terminal block
-- LiPo charger and power-path circuit for the 2500 mAh cell, including switchover when PoE drops
+- BQ24074 charge-current resistor for 500 mA, plus the input and output capacitors from the datasheet
+- 3.3 V buck-boost from the BQ24074 system output
+- 5 V boost for the relay coils
 - Cell outline and connector, once a 2500 mAh pouch that fits the enclosure is chosen
 - Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box

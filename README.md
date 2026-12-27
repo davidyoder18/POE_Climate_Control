@@ -20,4 +20,4 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 | `hardware/pcb/` | Schematic and PCB design files |
 | `hardware/cad/` | Enclosure and other 3D CAD, plus STEP/STL exports |
 
-Product choices are recorded in [docs/requirements.md](docs/requirements.md). The charger, power path, and enclosure outline are still selected during design.
+Product choices are recorded in [docs/requirements.md](docs/requirements.md). The 3.3 V buck-boost, the 5 V coil boost, and the enclosure outline are still selected during design.
