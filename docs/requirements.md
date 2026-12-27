@@ -2,54 +2,70 @@
 
 ## Purpose
 
-A single wall-mounted climate controller. It senses the room, lets someone adjust setpoints on the device, switches two loads through relays, and reports the same state to Home Assistant.
+A single wall-mounted climate controller. It senses the room, lets someone adjust heat and cool setpoints on the device, calls for heat or cool through two dry-contact relays, and reports the same state to Home Assistant.
+
+## Decisions
+
+- Separate heat and cool setpoints, with modes off, heat, cool, and auto
+- Relay 1 is the heat call. Relay 2 is the cool call
+- Both relays are dry contacts on a 24 VAC HVAC control circuit
+- On PoE loss, the battery keeps the controller, display, sensors, and relay coils running so an active call continues
+- Backup target is about 4 hours with the display dimmed
+- 3.5 inch capacitive touch display
+- Sensirion SHT45 for temperature and humidity, Vishay VEML7700 for ambient light
+- Mounts on a US single-gang box. The faceplate is larger than the opening so the 3.5 inch screen fits
+- PoE is IEEE 802.3af Class 3, with an isolated 5 V output into the board, so a UniFi PoE switch can power it
+
+Heat and cool are not called at the same time. Battery sizing assumes the ESP, the dimmed display, and one relay coil.
+
+UniFi switches source standard 802.3af/at. The powered device presents Class 3 and takes an isolated 5 V from the PoE module. That 5 V rail feeds the LiPo charger, the relay coils, and a 3.3 V regulator for the ESP, display, and sensors.
 
 ## Power
 
-- Primary power is PoE.
-- A LiPo battery supplies the controller when PoE is absent.
-- Charging happens from the PoE supply while PoE is present.
+- Primary power is 802.3af Class 3 PoE from a UniFi switch. The board is fed isolated 5 V from the PoE module.
+- A LiPo charges from the PoE supply while PoE is present.
 - The power path switches to the battery without resetting the controller.
-- The design must state whether the relays stay energized on battery, or whether battery power is only for the controller, display, and sensors.
+- Battery power includes the relay coils, not only the logic and the display.
+- Cell capacity is chosen to meet the 4 hour target once the display current is known.
 
 ## Sensing
 
-- Temperature
-- Relative humidity
-- Ambient light
+- Temperature and relative humidity from an SHT45
+- Ambient light from a VEML7700
 
 Light is available for display brightness and as a Home Assistant sensor. Temperature and humidity feed the on-device control and Home Assistant.
 
 ## Display
 
-- Capacitive touch screen
+- 3.5 inch capacitive touch screen
 - Local view of measured temperature and humidity
-- Local adjustment of setpoints
-- Indication of output state (which relays are on)
+- Local adjustment of the heat and cool setpoints
+- Local selection of off, heat, cool, and auto
+- Indication of which call is active
 
 ## Outputs
 
-- Two relay outputs
-- Each relay is exposed to Home Assistant
-- The on-device logic can drive the relays from setpoints and measured temperature
-
-What each relay switches (heat, cool, fan, or a dry contact into existing equipment) is still an open choice. Contact ratings follow that load.
+- Two relay outputs, exposed individually to Home Assistant
+- Heat call and cool call, as dry contacts
+- Contacts sized for a 24 VAC class 2 HVAC circuit, with margin above a typical thermostat load
+- On-device logic drives the relays from mode, setpoints, and measured temperature
+- Home Assistant can change mode and setpoints. It does not have to turn the relays on itself for normal operation
 
 ## Home Assistant
 
 - Firmware is ESPHome
-- Sensors, setpoints, and both relays are entities in Home Assistant
-- Home Assistant can read measurements and change setpoints
+- Sensors, mode, both setpoints, and both relays are entities in Home Assistant
 - The device still enforces setpoints if Home Assistant is unreachable
 
 ## Setpoint retention
 
-Setpoints survive a complete power loss, including a dead or removed battery. Storage is on-device non-volatile memory (ESPHome preferences in flash), not only RAM kept alive by the battery.
+Setpoints survive a complete power loss, including a dead or removed battery. Storage is on-device non-volatile memory (ESPHome preferences in flash).
 
-Retained values include:
+Retained values:
 
-- Heat and cool setpoints, or the single setpoint plus mode, once the control model is chosen
-- Operating mode, if the UI has one (off, heat, cool, auto)
+- Heat setpoint
+- Cool setpoint
+- Operating mode (off, heat, cool, auto)
 - Display brightness preference, if the user can set it
 
 ## Repository contents
@@ -60,13 +76,12 @@ This repository is the home for the whole design:
 - Schematic and PCB files
 - 3D CAD for the enclosure and mechanical parts, with portable STEP or STL exports
 
-## Open decisions
+## Selected during design
 
-- Control model: single setpoint with mode, or separate heat and cool setpoints
-- What the two relays connect to, and their voltage and current
-- Whether relays must operate from the battery
-- Target backup runtime and LiPo capacity
-- Display size and module
-- Sensor parts (combined temperature/humidity versus separate sensors)
-- Enclosure size and wall-box mounting
-- PoE powered-device class and the voltage the board expects from the PoE module
+These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
+
+- Capacitive 3.5 inch display module with a controller ESPHome already supports
+- Isolated 5 V 802.3af Class 3 PoE module
+- Relay whose contacts are appropriate for 24 VAC class 2
+- LiPo capacity that holds the 4 hour dimmed-display target with one coil energized
+- Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box
