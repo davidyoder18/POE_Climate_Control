@@ -50,9 +50,19 @@ sensor:
     temperature:
       id: room_temperature
       name: Temperature
+      on_value:
+        - lvgl.label.update:
+            id: temp_label
+            text: !lambda |-
+              return str_sprintf("%.1f C", x);
     humidity:
       id: room_humidity
       name: Humidity
+      on_value:
+        - lvgl.label.update:
+            id: humidity_label
+            text: !lambda |-
+              return str_sprintf("%.0f %%", x);
 
   - platform: veml7700
     i2c_id: i2c_bus
@@ -67,6 +77,11 @@ sensor:
     update_interval: 60s
     filters:
       - multiply: 2.0
+    on_value:
+      - lvgl.label.update:
+          id: battery_label
+          text: !lambda |-
+            return str_sprintf("%.2f V", x);
 
 binary_sensor:
   - platform: gpio
@@ -75,6 +90,11 @@ binary_sensor:
       inverted: true
     name: Charging
     device_class: battery_charging
+    on_state:
+      - lvgl.label.update:
+          id: charge_label
+          text: !lambda |-
+            return x ? "Charging" : "Not charging";
 
   - platform: gpio
     pin:
@@ -82,6 +102,11 @@ binary_sensor:
       inverted: true
     name: PoE Present
     device_class: power
+    on_state:
+      - lvgl.label.update:
+          id: poe_label
+          text: !lambda |-
+            return x ? "PoE" : "Battery";
 
 switch:
   - platform: gpio
@@ -115,27 +140,34 @@ light:
 
 display:
   - platform: mipi_spi
+    id: lcd_display
     model: ST7796
     spi_id: spi_bus
     cs_pin: GPIO10
     dc_pin: GPIO9
     reset_pin: GPIO4
-    rotation: 0
     auto_clear_enabled: false
     update_interval: never
 
 touchscreen:
   - platform: ft63x6
+    id: lcd_touch
     i2c_id: i2c_bus
     interrupt_pin: GPIO6
     reset_pin: GPIO7
 
 climate:
   - platform: thermostat
+    id: thermostat
     name: Thermostat
     sensor: room_temperature
     humidity_sensor: room_humidity
     restore_mode: RESTORE_DEFAULT_OFF
+    heat_cool_mode: true
+    visual:
+      min_temperature: 10
+      max_temperature: 30
+      temperature_step: 0.5
     heat_action:
       - switch.turn_on: heat_call
     cool_action:
@@ -150,3 +182,240 @@ climate:
     min_cooling_off_time: 300s
     min_cooling_run_time: 300s
     min_idle_time: 30s
+    on_state:
+      - lvgl.spinbox.update:
+          id: heat_spinbox
+          value: !lambda return x.target_temperature_low;
+      - lvgl.spinbox.update:
+          id: cool_spinbox
+          value: !lambda return x.target_temperature_high;
+      - lvgl.label.update:
+          id: mode_label
+          text: !lambda |-
+            switch (x.mode) {
+              case CLIMATE_MODE_HEAT:
+                return std::string("Heat");
+              case CLIMATE_MODE_COOL:
+                return std::string("Cool");
+              case CLIMATE_MODE_HEAT_COOL:
+                return std::string("Auto");
+              default:
+                return std::string("Off");
+            }
+      - lvgl.label.update:
+          id: action_label
+          text: !lambda |-
+            switch (x.action) {
+              case CLIMATE_ACTION_HEATING:
+                return std::string("Heating");
+              case CLIMATE_ACTION_COOLING:
+                return std::string("Cooling");
+              default:
+                return std::string("Idle");
+            }
+
+lvgl:
+  displays:
+    - lcd_display
+  touchscreens:
+    - lcd_touch
+  buffer_size: 100%
+  theme:
+    dark_mode: true
+  pages:
+    - id: main_page
+      widgets:
+        - label:
+            id: temp_label
+            align: TOP_MID
+            y: 12
+            text: "--.- C"
+        - label:
+            id: humidity_label
+            align: TOP_MID
+            y: 40
+            text: "-- %"
+        - label:
+            id: action_label
+            align: TOP_MID
+            y: 64
+            text: Idle
+        - label:
+            align: TOP_LEFT
+            x: 16
+            y: 100
+            text: Heat
+        - button:
+            align: TOP_LEFT
+            x: 16
+            y: 122
+            width: 48
+            height: 40
+            on_click:
+              - lvgl.spinbox.decrement: heat_spinbox
+            widgets:
+              - label:
+                  text: "-"
+        - spinbox:
+            id: heat_spinbox
+            align: TOP_MID
+            y: 122
+            width: 80
+            text_align: CENTER
+            range_from: 10
+            range_to: 30
+            digits: 3
+            decimal_places: 1
+            rollover: false
+            value: 20.0
+            on_value:
+              then:
+                - climate.control:
+                    id: thermostat
+                    target_temperature_low: !lambda return x;
+        - button:
+            align: TOP_RIGHT
+            x: -16
+            y: 122
+            width: 48
+            height: 40
+            on_click:
+              - lvgl.spinbox.increment: heat_spinbox
+            widgets:
+              - label:
+                  text: "+"
+        - label:
+            align: TOP_LEFT
+            x: 16
+            y: 176
+            text: Cool
+        - button:
+            align: TOP_LEFT
+            x: 16
+            y: 198
+            width: 48
+            height: 40
+            on_click:
+              - lvgl.spinbox.decrement: cool_spinbox
+            widgets:
+              - label:
+                  text: "-"
+        - spinbox:
+            id: cool_spinbox
+            align: TOP_MID
+            y: 198
+            width: 80
+            text_align: CENTER
+            range_from: 10
+            range_to: 30
+            digits: 3
+            decimal_places: 1
+            rollover: false
+            value: 24.0
+            on_value:
+              then:
+                - climate.control:
+                    id: thermostat
+                    target_temperature_high: !lambda return x;
+        - button:
+            align: TOP_RIGHT
+            x: -16
+            y: 198
+            width: 48
+            height: 40
+            on_click:
+              - lvgl.spinbox.increment: cool_spinbox
+            widgets:
+              - label:
+                  text: "+"
+        - label:
+            id: mode_label
+            align: TOP_MID
+            y: 252
+            text: Off
+        - obj:
+            align: TOP_MID
+            y: 276
+            width: 300
+            height: 48
+            layout:
+              type: FLEX
+              flex_flow: ROW
+              flex_align_main: SPACE_EVENLY
+              flex_align_cross: CENTER
+            widgets:
+              - button:
+                  width: 68
+                  height: 40
+                  on_click:
+                    - climate.control:
+                        id: thermostat
+                        mode: "OFF"
+                  widgets:
+                    - label:
+                        text: Off
+              - button:
+                  width: 68
+                  height: 40
+                  on_click:
+                    - climate.control:
+                        id: thermostat
+                        mode: HEAT
+                  widgets:
+                    - label:
+                        text: Heat
+              - button:
+                  width: 68
+                  height: 40
+                  on_click:
+                    - climate.control:
+                        id: thermostat
+                        mode: COOL
+                  widgets:
+                    - label:
+                        text: Cool
+              - button:
+                  width: 68
+                  height: 40
+                  on_click:
+                    - climate.control:
+                        id: thermostat
+                        mode: HEAT_COOL
+                  widgets:
+                    - label:
+                        text: Auto
+        - label:
+            id: poe_label
+            align: TOP_LEFT
+            x: 16
+            y: 340
+            text: PoE
+        - label:
+            id: charge_label
+            align: TOP_MID
+            y: 340
+            text: Not charging
+        - label:
+            id: battery_label
+            align: TOP_RIGHT
+            x: -16
+            y: 340
+            text: "-.-- V"
+        - label:
+            align: TOP_LEFT
+            x: 16
+            y: 380
+            text: Brightness
+        - slider:
+            id: brightness_slider
+            align: TOP_MID
+            y: 408
+            width: 280
+            min_value: 10
+            max_value: 100
+            value: 100
+            on_release:
+              then:
+                - light.turn_on:
+                    id: display_backlight
+                    brightness: !lambda return x / 100.0;

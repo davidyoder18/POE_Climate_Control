@@ -9,6 +9,6 @@ The configuration:
 - Publishes temperature, humidity, ambient light, battery voltage, charge state, PoE present, both relays, and the setpoints
 - Runs local thermostat control so the relays follow setpoints when Home Assistant is down
 - Restores mode and setpoints from flash after a power cycle
-- Drives the Waveshare ST7796 display and FT6336U touch controller. The LVGL page layout is still open
+- Drives the Waveshare ST7796 display and FT6336U touch controller with one portrait LVGL page for temperature, humidity, setpoints, mode, call state, power status, and brightness
 
 Do not commit API keys or OTA passwords. Keep those in `secrets.yaml`, which is gitignored.

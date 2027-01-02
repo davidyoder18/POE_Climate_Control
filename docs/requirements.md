@@ -115,6 +115,7 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - Local adjustment of the heat and cool setpoints
 - Local selection of off, heat, cool, and auto
 - Indication of which call is active
+- The Waveshare panel is used in its native 320×480 portrait orientation. LVGL draws one dark page: current temperature and humidity at the top, the active call under them, heat and cool spinboxes with plus and minus buttons, Off / Heat / Cool / Auto buttons, PoE or battery status, charge state, battery voltage, and a brightness slider from 10 percent to 100 percent. Auto maps to ESPHome `HEAT_COOL`. The thermostat uses `heat_cool_mode: true` so both setpoints stay user-adjustable
 
 ## Outputs
 
@@ -171,7 +172,7 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - The USB pair is routed as a 90 ohm differential pair, equal length, over continuous ground, with the series resistors and optional unpopulated capacitors close to the module
 - Sensors, mode, both setpoints, and both relays are entities in Home Assistant
 - The device still enforces setpoints if Home Assistant or the Ethernet link is unreachable
-- Firmware lives in `firmware/esphome/climate-controller.yaml`. It uses `esp32-s3-devkitc-1`, 16 MB flash, octal PSRAM, native USB Serial/JTAG logs, W5500 Ethernet on the shared SPI bus, SHT45 at 0x44, VEML7700 at 0x10, ST7796 `mipi_spi`, FT6336U `ft63x6`, GPIO1 battery ADC, inverted CHG and PGOOD sensors, interlocked heat and cool switches, 1000 Hz backlight PWM, and a dual-setpoint thermostat. API and OTA secrets stay in gitignored `secrets.yaml`. The LVGL page layout is still open
+- Firmware lives in `firmware/esphome/climate-controller.yaml`. It uses `esp32-s3-devkitc-1`, 16 MB flash, octal PSRAM, native USB Serial/JTAG logs, W5500 Ethernet on the shared SPI bus, SHT45 at 0x44, VEML7700 at 0x10, ST7796 `mipi_spi`, FT6336U `ft63x6`, GPIO1 battery ADC, inverted CHG and PGOOD sensors, interlocked heat and cool switches, 1000 Hz backlight PWM, and a dual-setpoint thermostat. API and OTA secrets stay in gitignored `secrets.yaml`. LVGL renders the portrait thermostat page described in the Display section
 
 ## Setpoint retention
 
@@ -182,7 +183,7 @@ Retained values:
 - Heat setpoint
 - Cool setpoint
 - Operating mode (off, heat, cool, auto)
-- Display brightness preference, if the user can set it
+- Display brightness preference, set from the LVGL brightness slider
 
 ## Repository contents
 

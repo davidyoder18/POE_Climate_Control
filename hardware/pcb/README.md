@@ -13,6 +13,6 @@ The board has to cover:
 
 - Remaining resistors: Yageo RC0603 1 percent 0603 parts for the 10 ohm, 22 ohm, 49.9 ohm, 82 ohm, 100 ohm, 330 ohm, 1.18 kohm, 1.78 kohm, 4.7 kohm, 5.1 kohm, 10 kohm, 12.4 kohm, 100 kohm, 732 kohm, and 1 Mohm values, and Yageo RC0603JR-070RL 0 ohm jumpers
 
-The ESPHome pin map for this board is in `firmware/esphome/climate-controller.yaml`.
+The ESPHome pin map and the portrait LVGL thermostat page for this board are in `firmware/esphome/climate-controller.yaml`.
 
 Commit the design files. Local KiCad caches and lock files are gitignored.
