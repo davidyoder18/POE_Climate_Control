@@ -166,6 +166,10 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - RJHSE-5381: pins 1, 2, 3, and 6 carry 10/100 data. Pins 4 and 5 are tied as POE_VB1. Pins 7 and 8 are tied as POE_VB2. The shield returns through the 1 nF 2 kV capacitor. Green LED anode pin 10 and cathode pin 9 take LINKLED. Yellow LED anode pin 11 and cathode pin 12 take ACTLED. Each LED has a 330 ohm resistor from 3.3 V
 - The Display page holds the JST SM15B-GHS-TB. Pin 1 VCC is 3V3. Pin 2 3V3 stays unused. Pin 3 is GND. Pin 4 MISO is GPIO13. Pin 5 MOSI is GPIO11. Pin 6 SCLK is GPIO12. Pin 7 SD_CS stays unused. Pin 8 LCD_CS is GPIO10 with the 4.7 kohm pull-up. Pin 9 LCD_DC is GPIO9. Pin 10 LCD_RST is GPIO4. Pin 11 LCD_BL is GPIO5 with the 10 kohm pulldown. Pin 12 TP_SDA is GPIO8. Pin 13 TP_SCL is GPIO18. Pin 14 TP_INT is GPIO6. Pin 15 TP_RST is GPIO7
 - The Relays page holds the two G5Q-1A4 DC5 coils, AO3400A drivers, 1N4148WS diodes, and the 1844236 header. R feeds both commons. W is heat normally-open. Y is cool normally-open. C stays isolated from GND
+- Each G5Q-1A4 DC5, bottom view: coil terminals 1 and 5 have no polarity, terminal 2 is COM, terminal 3 is NO, and there is no terminal 4. Heat relay COM and cool relay COM both take R. Heat NO is W. Cool NO is Y
+- Heat coil: terminal 1 is 5V_COIL. Terminal 5 goes to the heat AO3400A drain. Cool coil: terminal 1 is 5V_COIL. Terminal 5 goes to the cool AO3400A drain. Each 1N4148WS cathode is 5V_COIL and anode is the MOSFET drain. SOD-323 pin 1 is the cathode, marked by the band
+- AO3400A SOT-23: pin 1 gate, pin 2 source to GND, pin 3 drain. Heat gate is GPIO17 through the 100 ohm resistor, with the 10 kohm pulldown to GND. Cool gate is GPIO21 through the 100 ohm resistor, with the 10 kohm pulldown to GND
+- 1844236 header pins, left to right: 1 R, 2 C, 3 W, 4 Y. C lands on pin 2 and stays isolated from GND
 - The Sensors page holds the SHT45-AD1B, VEML7700, their 100 nF capacitors, and the 4.7 kohm I2C pull-ups
 
 ## Outputs
