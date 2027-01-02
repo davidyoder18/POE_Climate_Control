@@ -34,6 +34,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - ESP32-S3-WROOM-1-N16R8 takes 22 µF and 100 nF at the module 3.3 V pin, a 10 kohm and 1 µF EN delay, and a 10 kohm GPIO0 pull-up
 - W5500 digital support uses 0.1 µF at each AVDD and VDD pin, 10 µF 16 V bulk on digital and analog 3.3 V, a Murata BLM18PG121SN1 ferrite bead, a 4.7 kohm RSTn pull-up, and a 4.7 kohm SCSn pull-up
 - Native USB uses a GCT USB4085-GF-A Type-C receptacle, 5.1 kohm CC pull-downs, and an ST USBLC6-2SC6 ESD protector. USB VBUS does not power the board
+- Display backlight is dimmed by ESP32-S3 PWM on LCD_BL. The Waveshare module already switches the LEDs with an SS8050. A 10 kohm pulldown holds LCD_BL low during reset
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -94,6 +95,8 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a 1
 - The board header is a JST SM15B-GHS-TB: 15 circuits, 1.25 mm pitch, side entry, surface mount, locking, 1 A and 50 V per contact. It stands 4.25 mm above the board and is 22.00 mm long. The cable mates with a GHR-15V-S housing on each end
 - The cable is a 15-pin GH-to-GH cable, wired pin 1 to pin 1. The GH1.25 cable shipped with the display is GH-to-Dupont and is not used
 - VCC is fed from the 3.3 V rail so the display logic matches the ESP32-S3
+- LCD_BL is pin 11 on the 15-pin connector. On the Waveshare module that pin drives an SS8050 NPN through 1 kohm. The transistor emitter is ground, and the collector switches LEDK. LEDA is fed from the module 3.3 V rail, and LEDK has a 10 ohm resistor at the panel. The SS8050 is SOT-23, 1.5 A, and 25 V, which covers the backlight current. The ESP32-S3 GPIO only drives the transistor base, about 2.6 mA at 3.3 V
+- The board drives LCD_BL from an ESP32-S3 GPIO with LEDC PWM. A 10 kohm resistor from LCD_BL to ground holds the backlight off while that pin floats during reset. ESPHome uses a `ledc` output at 1000 Hz and a `monochromatic` light, active high. Full brightness is the published 63 mA module current. A dimmed-backlight current is still unpublished
 - Local view of measured temperature and humidity
 - Local adjustment of the heat and cool setpoints
 - Local selection of off, heat, cool, and auto
