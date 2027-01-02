@@ -14,7 +14,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Waveshare 3.5 inch Capacitive Touch LCD: 320×480 IPS, ST7796S over SPI, FT6336U touch over I2C
 - Display connection is the module's 15-pin GH1.25 connector, a 15-pin GH-to-GH cable, and a JST SM15B-GHS-TB on the board
 - Sensirion SHT45 for temperature and humidity, Vishay VEML7700 for ambient light
-- Mounts on a US single-gang box. The faceplate is larger than the opening so the 3.5 inch screen fits
+- Mounts on a US single-gang box. The faceplate is 80 × 130 mm so the 3.5 inch screen fits. The box screws land on a rear bracket behind the display
 - PoE module is an SDaPo DP1435-5V: IEEE 802.3af, isolated 5.15 V typical, 12.4 W, bridges on the module, Class 0
 - The same cable carries Ethernet data to Home Assistant. Wi-Fi is not the primary link
 - Processor is an ESP32-S3-WROOM-1-N16R8. Ethernet controller is a WIZnet W5500
@@ -99,7 +99,7 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 
 - Waveshare 3.5 inch Capacitive Touch LCD (ST7796S + FT6336U)
 - ESPHome drives it with `mipi_spi` model `ST7796` and touchscreen platform `ft63x6`
-- Module outline is 61.00 × 92.44 mm. Active area is 48.96 × 73.44 mm. Supply is 3.3 V
+- Module outline is 61.00 × 92.44 mm. Active area is 48.96 × 73.44 mm. Supply is 3.3 V. The Waveshare outline drawing shows a 83.44 × 55.16 mm PCB, four 3.00 mm mounting holes 4.80 mm in from the PCB edges, 6.33 mm from the glass face to the PCB, and 10.31 mm overall thickness
 - The board connects through the 15-pin GH1.25 connector. That connector carries VCC, GND, SPI, LCD chip select, data/command, reset, backlight, and the touch I2C, interrupt, and reset pins. The 3V3 pin stays unused. SD_CS stays unused. The 18-pin FPC is unused
 - The board header is a JST SM15B-GHS-TB: 15 circuits, 1.25 mm pitch, side entry, surface mount, locking, 1 A and 50 V per contact. It stands 4.25 mm above the board and is 22.00 mm long. The cable mates with a GHR-15V-S housing on each end
 - The cable is a 15-pin GH-to-GH cable, wired pin 1 to pin 1. The GH1.25 cable shipped with the display is GH-to-Dupont and is not used
@@ -116,6 +116,14 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - Local selection of off, heat, cool, and auto
 - Indication of which call is active
 - The Waveshare panel is used in its native 320×480 portrait orientation. LVGL draws one dark page: current temperature and humidity at the top, the active call under them, heat and cool spinboxes with plus and minus buttons, Off / Heat / Cool / Auto buttons, PoE or battery status, charge state, battery voltage, and a brightness slider from 10 percent to 100 percent. Auto maps to ESPHome `HEAT_COOL`. The thermostat uses `heat_cool_mode: true` so both setpoints stay user-adjustable
+
+## Enclosure
+
+- The controller mounts on a US single-gang device box. NEMA WD 6 box-mount plates use two #6-32 screws 83.3 mm apart on the vertical centerline. A standard single-gang wallplate is 69.8 × 114.3 mm
+- The Waveshare module is mounted portrait, 61.00 mm wide and 92.44 mm tall. That height is greater than the 83.3 mm box-screw spacing, so the box screws cannot pass through a faceplate that also covers the display
+- The faceplate is 80 × 130 mm. It covers the single-gang opening and leaves a margin around the 61.00 × 92.44 mm module. The display window is the 48.96 × 73.44 mm active area
+- A rear bracket takes the two #6-32 box screws on the 83.3 mm spacing. Those screws sit behind the display, because 83.3 mm is less than the 92.44 mm portrait height. The faceplate screws to the bracket outside the display outline. The display is retained by its four 3.00 mm holes
+- Openings for the SHT45 and VEML7700 sit in the lower faceplate margin, below the display window
 
 ## Outputs
 
@@ -197,6 +205,6 @@ This repository is the home for the whole design:
 
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
-- Length of the 15-pin GH-to-GH display cable, once the enclosure is chosen
+- Length of the 15-pin GH-to-GH display cable, once the enclosure depth is chosen
 - Cell outline and connector, once a 2500 mAh pouch that fits the enclosure is chosen
-- Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box
+- Enclosure depth behind the 80 × 130 mm faceplate, once the PCB stack and cell pouch are placed
