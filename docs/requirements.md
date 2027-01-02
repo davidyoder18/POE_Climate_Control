@@ -35,6 +35,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - W5500 digital support uses 0.1 µF at each AVDD and VDD pin, 10 µF 16 V bulk on digital and analog 3.3 V, a Murata BLM18PG121SN1 ferrite bead, a 4.7 kohm RSTn pull-up, and a 4.7 kohm SCSn pull-up
 - Native USB uses a GCT USB4085-GF-A Type-C receptacle, 5.1 kohm CC pull-downs, and an ST USBLC6-2SC6 ESD protector. USB VBUS does not power the board
 - Display backlight is dimmed by ESP32-S3 PWM on LCD_BL. The Waveshare module already switches the LEDs with an SS8050. A 10 kohm pulldown holds LCD_BL low during reset
+- Display control uses LCD_CS, LCD_DC, LCD_RST, TP_INT, and TP_RST. LCD_CS has a 4.7 kohm pull-up. The Waveshare module already pull-ups the reset pins and routes TP_INT through a TXS0108E
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -97,6 +98,11 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a 1
 - VCC is fed from the 3.3 V rail so the display logic matches the ESP32-S3
 - LCD_BL is pin 11 on the 15-pin connector. On the Waveshare module that pin drives an SS8050 NPN through 1 kohm. The transistor emitter is ground, and the collector switches LEDK. LEDA is fed from the module 3.3 V rail, and LEDK has a 10 ohm resistor at the panel. The SS8050 is SOT-23, 1.5 A, and 25 V, which covers the backlight current. The ESP32-S3 GPIO only drives the transistor base, about 2.6 mA at 3.3 V
 - The board drives LCD_BL from an ESP32-S3 GPIO with LEDC PWM. A 10 kohm resistor from LCD_BL to ground holds the backlight off while that pin floats during reset. ESPHome uses a `ledc` output at 1000 Hz and a `monochromatic` light, active high. Full brightness is the published 63 mA module current. A dimmed-backlight current is still unpublished
+- LCD_CS is pin 8, LCD_DC is pin 9, LCD_RST is pin 10, TP_INT is pin 14, and TP_RST is pin 15. SD_CS stays unused. Each of those control pins is driven or read by an ESP32-S3 GPIO
+- LCD_CS is active low. A 4.7 kohm resistor pulls LCD_CS to 3.3 V so the display stays deselected while the ESP32-S3 pins float during reset. LCD_DC is driven by the ESP32-S3 with no extra resistor
+- LCD_RST is active low. The Waveshare module already places 4.7 kohm pull-ups on the reset path and level-shifts it with an NDC7002N. The ST7796S needs a hardware reset pulse of at least 10 µs. ESPHome uses `reset_pin` on the `mipi_spi` display
+- TP_RST is active low. The FT6336U needs reset held low for at least 5 ms, then about 300 ms before it reports touch. The Waveshare module already pull-ups TP_RST with 4.7 kohm. ESPHome uses `reset_pin` on the `ft63x6` touchscreen
+- TP_INT is an active-low interrupt from the FT6336U. The Waveshare module routes it through the TXS0108E, which already has internal pull-ups of 4 kohm when driving high and 40 kohm when driving low. The board does not add another pull-up on TP_INT. ESPHome uses `interrupt_pin` on the `ft63x6` touchscreen
 - Local view of measured temperature and humidity
 - Local adjustment of the heat and cool setpoints
 - Local selection of off, heat, cool, and auto
