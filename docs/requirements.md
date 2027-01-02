@@ -128,6 +128,17 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - The display cable is 100 mm, long enough to fold between the Waveshare module and the board header with a service loop
 - The backup cell is an Adafruit 328: protected 2500 mAh LiPo, 3.7 V nominal, 50 × 60 × 7.3 mm, about 50 g, JST PHR-2 plug, no thermistor. The cell datasheet lists a 785060 pack at 7.9 × 50.5 × 60.5 mm maximum with the protection board. The board header is a JST B2B-PH-K-S: 2 circuits, 2.0 mm pitch, top entry, through-hole, 2 A, 8 mm mated height. Red is positive and black is negative. Confirm polarity with a meter before the first connection. Charge current stays at 500 mA. TS stays held with the 10 kohm resistor because the pack has no thermistor
 
+## PCB outline
+
+- The board is 74 × 124 mm, 1.6 mm thick, four layers. That outline sits 3 mm inside the 80 × 130 mm faceplate
+- Four M3 holes, 3.2 mm diameter, sit 4 mm in from each corner. Hole centers are 4 mm and 70 mm across, and 4 mm and 120 mm up
+- The SHT45 and VEML7700 sit on the bottom edge, behind the faceplate sensor openings
+- The RJHSE-5381 and the Phoenix Contact 1844236 header sit on the lower edge, toward the single-gang box
+- The GCT USB4085-GF-A sits on a side edge
+- The ESP32-S3-WROOM-1 sits on an edge with the PCB antenna keepout clear of copper
+- The JST SM15B-GHS-TB sits near the display cable
+- The Adafruit 328 pouch sits in the enclosure beside the board, inside the 45 mm depth
+
 ## Outputs
 
 - Two Omron G5Q-1A4 DC5 relays, exposed individually to Home Assistant
@@ -208,4 +219,4 @@ This repository is the home for the whole design:
 
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
-- PCB outline and mounting holes, once the 45 mm enclosure depth and the 50 × 60 mm cell pouch are placed
+- Schematic capture and PCB layout on the 74 × 124 mm outline

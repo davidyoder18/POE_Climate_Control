@@ -2,6 +2,8 @@
 
 Schematic and board files live here (KiCad project, libraries, and fabrication outputs).
 
+The board outline is 74 × 124 mm, 1.6 mm thick, four layers, with four M3 holes 4 mm in from each corner. Sensors sit on the bottom edge. The RJ45 jack and HVAC header sit on the lower edge. USB-C sits on a side edge. The ESP32-S3 antenna keepout stays clear.
+
 The board has to cover:
 
 - PoE powered-device input, with a Panasonic 16SVP330M 330 µF 16 V polymer capacitor and a Murata GRM21BR61C106KE15 10 µF 16 V ceramic on the DP1435-5V output, and the regulator rails the rest of the circuit needs. The TPS63021 3.3 V rail uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, three 22 µF output capacitors, and a Murata GRM188R71H104KA93 100 nF VINA capacitor. The TPS61023 5 V rail uses a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, 732 kohm and 100 kohm feedback resistors, and a Murata GRM1885C1H221JA01 220 pF feedforward capacitor
