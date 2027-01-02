@@ -33,6 +33,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - SHT45 and VEML7700 each take a 100 nF decoupling capacitor. The shared 3.3 V I2C bus uses one pair of 4.7 kohm pull-up resistors
 - ESP32-S3-WROOM-1-N16R8 takes 22 µF and 100 nF at the module 3.3 V pin, a 10 kohm and 1 µF EN delay, and a 10 kohm GPIO0 pull-up
 - W5500 digital support uses 0.1 µF at each AVDD and VDD pin, 10 µF 16 V bulk on digital and analog 3.3 V, a Murata BLM18PG121SN1 ferrite bead, a 4.7 kohm RSTn pull-up, and a 4.7 kohm SCSn pull-up
+- Native USB uses a GCT USB4085-GF-A Type-C receptacle, 5.1 kohm CC pull-downs, and an ST USBLC6-2SC6 ESD protector. USB VBUS does not power the board
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -121,6 +122,11 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a 1
 - GPIO0 has a 10 kohm pull-up to 3.3 V so the module boots from flash. A boot button can pull GPIO0 to ground for download mode. GPIO0 has no large capacitor
 - GPIO45 and GPIO46 keep their default strapping levels. The N16R8 module fixes VDD_SPI in eFuse, so GPIO45 does not set the PSRAM voltage
 - Firmware download and logs use the native USB Serial/JTAG pins, GPIO19 for USB_D− and GPIO20 for USB_D+. Each USB line has a 22 ohm series resistor
+- The USB connector is a GCT USB4085-GF-A: USB 2.0 Type-C receptacle, 16 contacts, through-hole, top mount, horizontal, side entry, 3.46 mm profile, 9.17 mm body length, 48 V, 5 A, 20,000 mating cycles. A6 is tied to B6 as D+, and A7 is tied to B7 as D−. SBU1 and SBU2 stay unused. The shell goes to board ground
+- CC1 and CC2 each take a 5.1 kohm pull-down to ground so a USB-C host sees a sink and a C-to-C cable can carry data
+- An ST USBLC6-2SC6 sits at the connector. It is SOT23-6, protects D+, D−, and VBUS, 3.5 pF maximum I/O-to-ground capacitance, and IEC 61000-4-2 level 4. A 100 nF capacitor sits from the protector VBUS pin to ground
+- USB VBUS does not feed the PoE, battery, or 3.3 V rails. The board stays powered from PoE or the LiPo while a cable is plugged in for download and logs
+- The USB pair is routed as a 90 ohm differential pair, equal length, over continuous ground, with the series resistors and optional unpopulated capacitors close to the module
 - Sensors, mode, both setpoints, and both relays are entities in Home Assistant
 - The device still enforces setpoints if Home Assistant or the Ethernet link is unreachable
 
