@@ -1,0 +1,152 @@
+esphome:
+  name: climate-controller
+  friendly_name: Climate Controller
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+spi:
+  - id: spi_bus
+    interface: spi2
+    clk_pin: GPIO12
+    mosi_pin: GPIO11
+    miso_pin: GPIO13
+
+ethernet:
+  type: W5500
+  spi_id: spi_bus
+  cs_pin: GPIO14
+  reset_pin: GPIO15
+  interrupt_pin: GPIO16
+
+i2c:
+  - id: i2c_bus
+    sda: GPIO8
+    scl: GPIO18
+    scan: true
+
+sensor:
+  - platform: sht4x
+    i2c_id: i2c_bus
+    address: 0x44
+    temperature:
+      id: room_temperature
+      name: Temperature
+    humidity:
+      id: room_humidity
+      name: Humidity
+
+  - platform: veml7700
+    i2c_id: i2c_bus
+    address: 0x10
+    ambient_light:
+      name: Ambient Light
+
+  - platform: adc
+    pin: GPIO1
+    name: Battery Voltage
+    attenuation: 12db
+    update_interval: 60s
+    filters:
+      - multiply: 2.0
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO38
+      inverted: true
+    name: Charging
+    device_class: battery_charging
+
+  - platform: gpio
+    pin:
+      number: GPIO39
+      inverted: true
+    name: PoE Present
+    device_class: power
+
+switch:
+  - platform: gpio
+    pin: GPIO17
+    id: heat_call
+    name: Heat Call
+    restore_mode: ALWAYS_OFF
+    interlock: [cool_call]
+    interlock_wait_time: 100ms
+
+  - platform: gpio
+    pin: GPIO21
+    id: cool_call
+    name: Cool Call
+    restore_mode: ALWAYS_OFF
+    interlock: [heat_call]
+    interlock_wait_time: 100ms
+
+output:
+  - platform: ledc
+    pin: GPIO5
+    id: backlight_pwm
+    frequency: 1000Hz
+
+light:
+  - platform: monochromatic
+    output: backlight_pwm
+    name: Display Backlight
+    id: display_backlight
+    restore_mode: RESTORE_DEFAULT_ON
+
+display:
+  - platform: mipi_spi
+    model: ST7796
+    spi_id: spi_bus
+    cs_pin: GPIO10
+    dc_pin: GPIO9
+    reset_pin: GPIO4
+    rotation: 0
+    auto_clear_enabled: false
+    update_interval: never
+
+touchscreen:
+  - platform: ft63x6
+    i2c_id: i2c_bus
+    interrupt_pin: GPIO6
+    reset_pin: GPIO7
+
+climate:
+  - platform: thermostat
+    name: Thermostat
+    sensor: room_temperature
+    humidity_sensor: room_humidity
+    restore_mode: RESTORE_DEFAULT_OFF
+    heat_action:
+      - switch.turn_on: heat_call
+    cool_action:
+      - switch.turn_on: cool_call
+    idle_action:
+      - switch.turn_off: heat_call
+      - switch.turn_off: cool_call
+    default_target_temperature_low: 20
+    default_target_temperature_high: 24
+    min_heating_off_time: 300s
+    min_heating_run_time: 300s
+    min_cooling_off_time: 300s
+    min_cooling_run_time: 300s
+    min_idle_time: 30s

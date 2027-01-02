@@ -1,11 +1,14 @@
 # ESPHome firmware
 
-Device YAML for the climate controller goes here.
+Device YAML for the climate controller is `climate-controller.yaml`.
 
-The configuration should:
+The configuration:
 
-- Publish temperature, humidity, ambient light, both relays, and the setpoints to Home Assistant
-- Run local control so the relays follow setpoints when Home Assistant is down
-- Restore setpoints from flash after a power cycle (`restore_value` / preferences)
+- Runs on an ESP32-S3-WROOM-1-N16R8 with 16 MB flash and octal PSRAM
+- Talks to Home Assistant over W5500 Ethernet on the shared SPI bus
+- Publishes temperature, humidity, ambient light, battery voltage, charge state, PoE present, both relays, and the setpoints
+- Runs local thermostat control so the relays follow setpoints when Home Assistant is down
+- Restores mode and setpoints from flash after a power cycle
+- Drives the Waveshare ST7796 display and FT6336U touch controller. The LVGL page layout is still open
 
-Do not commit Wi-Fi credentials or API keys. Keep those in `secrets.yaml`, which is gitignored.
+Do not commit API keys or OTA passwords. Keep those in `secrets.yaml`, which is gitignored.

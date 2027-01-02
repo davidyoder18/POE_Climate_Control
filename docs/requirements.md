@@ -171,10 +171,11 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - The USB pair is routed as a 90 ohm differential pair, equal length, over continuous ground, with the series resistors and optional unpopulated capacitors close to the module
 - Sensors, mode, both setpoints, and both relays are entities in Home Assistant
 - The device still enforces setpoints if Home Assistant or the Ethernet link is unreachable
+- Firmware lives in `firmware/esphome/climate-controller.yaml`. It uses `esp32-s3-devkitc-1`, 16 MB flash, octal PSRAM, native USB Serial/JTAG logs, W5500 Ethernet on the shared SPI bus, SHT45 at 0x44, VEML7700 at 0x10, ST7796 `mipi_spi`, FT6336U `ft63x6`, GPIO1 battery ADC, inverted CHG and PGOOD sensors, interlocked heat and cool switches, 1000 Hz backlight PWM, and a dual-setpoint thermostat. API and OTA secrets stay in gitignored `secrets.yaml`. The LVGL page layout is still open
 
 ## Setpoint retention
 
-Setpoints survive a complete power loss, including a dead or removed battery. Storage is on-device non-volatile memory (ESPHome preferences in flash).
+Setpoints survive a complete power loss, including a dead or removed battery. Storage is on-device non-volatile memory (ESPHome preferences in flash). The thermostat uses `restore_mode: RESTORE_DEFAULT_OFF`. The heat and cool switches use `restore_mode: ALWAYS_OFF` so a reboot does not leave a call latched on.
 
 Retained values:
 

@@ -13,6 +13,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 - 3.3 V from a TPS63021 with a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, and three 22 µF output capacitors
 - 5 V relay-coil rail from a TPS61023 with a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors
 - Remaining resistors are Yageo RC0603 1 percent 0603 parts, with Yageo RC0603JR-070RL 0 ohm jumpers
+- ESPHome firmware in `firmware/esphome/climate-controller.yaml` maps the GPIO pins, sensors, relays, display, and dual-setpoint thermostat
 - Setpoints retained across power cycles
 
 ## Repository layout
