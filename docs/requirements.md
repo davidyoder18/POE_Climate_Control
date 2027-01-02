@@ -37,6 +37,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Display backlight is dimmed by ESP32-S3 PWM on LCD_BL. The Waveshare module already switches the LEDs with an SS8050. A 10 kohm pulldown holds LCD_BL low during reset
 - Display control uses LCD_CS, LCD_DC, LCD_RST, TP_INT, and TP_RST. LCD_CS has a 4.7 kohm pull-up. The Waveshare module already pull-ups the reset pins and routes TP_INT through a TXS0108E
 - Reset and boot use two T-MEC NTC013-AA1J-A160T tact switches. Reset pulls EN to ground. Boot pulls GPIO0 to ground
+- The ESP32-S3 GPIO map uses the FSPI pins for the shared display and W5500 SPI bus, GPIO19 and GPIO20 for USB, and leaves GPIO35, GPIO36, and GPIO37 unused for octal PSRAM
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -124,7 +125,28 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a 1
 - Firmware is ESPHome on an ESP32-S3-WROOM-1-N16R8, with PSRAM enabled for LVGL
 - Home Assistant is reached over Ethernet on the PoE cable, through a W5500
 - GPIO35, GPIO36, and GPIO37 stay unused. The N16R8 module uses them for octal PSRAM
-- The display and the W5500 may share one hardware SPI bus, each with its own chip select. The W5500 uses SPI mode 0 or mode 3
+- The display and the W5500 share one hardware SPI bus on the FSPI pins: GPIO12 clock, GPIO11 MOSI, and GPIO13 MISO. Each device has its own chip select. The W5500 uses SPI mode 0 or mode 3
+- GPIO map:
+  - GPIO0: boot strap, 10 kohm pull-up, boot switch to ground
+  - GPIO4: LCD_RST
+  - GPIO5: LCD_BL PWM
+  - GPIO6: TP_INT
+  - GPIO7: TP_RST
+  - GPIO8: I2C SDA
+  - GPIO9: LCD_DC
+  - GPIO10: LCD_CS
+  - GPIO11: SPI MOSI
+  - GPIO12: SPI clock
+  - GPIO13: SPI MISO
+  - GPIO14: W5500 SCSn
+  - GPIO15: W5500 RSTn
+  - GPIO16: W5500 INTn
+  - GPIO17: heat relay gate
+  - GPIO18: I2C SCL
+  - GPIO19: USB_D−
+  - GPIO20: USB_D+
+  - GPIO21: cool relay gate
+- GPIO3, GPIO45, and GPIO46 stay unused so the strapping pins keep their default levels. GPIO1, GPIO2, GPIO38 through GPIO44, GPIO47, and GPIO48 stay spare. GPIO43 and GPIO44 are UART0
 - The W5500 takes a 0.1 µF capacitor at each AVDD and VDD pin, a 10 µF 16 V bulk capacitor on digital 3.3 V and on analog 3.3 V, and a Murata BLM18PG121SN1 ferrite bead between those rails. RSTn and SCSn each have a 4.7 kohm pull-up to 3.3 V. PMODE pins stay unconnected for auto-negotiation
 - The module runs from the 3.3 V rail. Espressif requires that rail to supply at least 500 mA. The TPS63021 can supply 2 A at 3.3 V
 - The module peripheral schematic places 22 µF and 100 nF from the module 3.3 V pin to ground, close to the module
