@@ -6,8 +6,9 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 
 - SDaPo DP1435-5V 802.3af PoE for power and Ethernet data from a UniFi switch, with a Panasonic 16SVP330M 330 µF output capacitor and a Murata GRM21BR61C106KE15 10 µF 16 V ceramic, a BQ24074 charging at 500 mA with CHG and PGOOD pulled up to 3.3 V and read by the ESP32-S3, battery voltage measured on GPIO1 through a 100 kohm divider, and a 2500 mAh LiPo for about 4 hours of backup
 - SHT45 temperature and humidity, VEML7700 ambient light, each with a 100 nF decoupling capacitor, on one I2C bus with 4.7 kohm pull-ups
-- Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome), connected by a 15-pin GH-to-GH cable to a JST SM15B-GHS-TB, with LCD_BL dimmed by ESP32-S3 PWM and a 10 kohm pulldown, a 4.7 kohm LCD_CS pull-up, and LCD_RST, TP_RST, and TP_INT wired to the ESP32-S3
-- 80 × 130 mm faceplate on a US single-gang box, with the display in portrait and the box screws on a rear bracket behind the screen
+- Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome), connected by a 100 mm 15-pin GH-to-GH cable to a JST SM15B-GHS-TB, with LCD_BL dimmed by ESP32-S3 PWM and a 10 kohm pulldown, a 4.7 kohm LCD_CS pull-up, and LCD_RST, TP_RST, and TP_INT wired to the ESP32-S3
+- 80 × 130 mm faceplate on a US single-gang box, with the display in portrait and the box screws on a rear bracket behind the screen. Enclosure depth behind the faceplate is 45 mm
+- Adafruit 328 protected 2500 mAh LiPo, 50 × 60 × 7.3 mm, plugged into a JST B2B-PH-K-S header
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, driven by AO3400A MOSFETs with 1N4148WS flyback diodes, landed on a Phoenix Contact 1952283 push-in plug and 1844236 header for R/C/W/Y, with off / heat / cool / auto
 - ESP32-S3-WROOM-1-N16R8 with 22 µF and 100 nF module decoupling, a 10 kohm and 1 µF EN delay, a 10 kohm GPIO0 pull-up, T-MEC NTC013-AA1J-A160T reset and boot switches, and a GPIO map that shares FSPI between the display and the W5500, plus a WIZnet W5500 with 0.1 µF pin decoupling, 10 µF bulk capacitors, a Murata BLM18PG121SN1 ferrite bead, 4.7 kohm RSTn and SCSn pull-ups, an Abracon ABM8 25 MHz crystal, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
 - Native USB download and logs on a GCT USB4085-GF-A Type-C receptacle, with 5.1 kohm CC pull-downs and an ST USBLC6-2SC6 ESD protector. USB VBUS does not power the board
@@ -26,4 +27,4 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 | `hardware/pcb/` | Schematic and PCB design files |
 | `hardware/cad/` | Enclosure and other 3D CAD, plus STEP/STL exports |
 
-Product choices are recorded in [docs/requirements.md](docs/requirements.md). The cell pouch and the enclosure depth are still selected during design.
+Product choices are recorded in [docs/requirements.md](docs/requirements.md). The PCB outline is still selected during design.
