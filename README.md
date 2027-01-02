@@ -4,7 +4,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 
 ## Features
 
-- SDaPo DP1435-5V 802.3af PoE for power and Ethernet data from a UniFi switch, with a Panasonic 16SVP330M 330 µF output capacitor and a Murata GRM21BR61C106KE15 10 µF 16 V ceramic, a BQ24074 charging at 500 mA with CHG and PGOOD pulled up to 3.3 V and read by the ESP32-S3, and a 2500 mAh LiPo for about 4 hours of backup
+- SDaPo DP1435-5V 802.3af PoE for power and Ethernet data from a UniFi switch, with a Panasonic 16SVP330M 330 µF output capacitor and a Murata GRM21BR61C106KE15 10 µF 16 V ceramic, a BQ24074 charging at 500 mA with CHG and PGOOD pulled up to 3.3 V and read by the ESP32-S3, battery voltage measured on GPIO1 through a 100 kohm divider, and a 2500 mAh LiPo for about 4 hours of backup
 - SHT45 temperature and humidity, VEML7700 ambient light, each with a 100 nF decoupling capacitor, on one I2C bus with 4.7 kohm pull-ups
 - Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome), connected by a 15-pin GH-to-GH cable to a JST SM15B-GHS-TB, with LCD_BL dimmed by ESP32-S3 PWM and a 10 kohm pulldown, a 4.7 kohm LCD_CS pull-up, and LCD_RST, TP_RST, and TP_INT wired to the ESP32-S3
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, driven by AO3400A MOSFETs with 1N4148WS flyback diodes, landed on a Phoenix Contact 1952283 push-in plug and 1844236 header for R/C/W/Y, with off / heat / cool / auto

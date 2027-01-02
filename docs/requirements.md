@@ -40,6 +40,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - The ESP32-S3 GPIO map uses the FSPI pins for the shared display and W5500 SPI bus, GPIO19 and GPIO20 for USB, and leaves GPIO35, GPIO36, and GPIO37 unused for octal PSRAM
 - Remaining ceramic capacitors are Murata GRM parts, except the 22 nF W5500 RX center-tap capacitor, which is a KEMET C0603C223K1RACTU. The jack shield capacitor is a Murata GR431BR7LA102KW66 1 nF 2 kV part
 - BQ24074 CHG and PGOOD are open-drain status pins. Each has a 100 kohm pull-up to 3.3 V. CHG goes to GPIO38. PGOOD goes to GPIO39 and reports valid PoE input
+- Battery voltage is measured from the BQ24074 BAT pin through a 100 kohm / 100 kohm divider into GPIO1. A 100 nF capacitor sits at the ADC pin
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -50,6 +51,8 @@ UniFi switches source standard 802.3af/at. The DP1435-5V presents Class 0. Its s
 The DP1435-5V datasheet calls for one output decoupling capacitor. The typical-application drawings show the Ethernet termination and do not print that capacitor. The optional LC filter on the same sheet places 330 µF 16 V at the module output and 10 µF 16 V after the inductor. The board uses those two capacitors across VOUT and GND, close to the module pins, and leaves the inductor off. The 330 µF part is a Panasonic 16SVP330M: 330 µF, 16 V, polymer, 16 mΩ at 100 kHz, 10 × 12.7 mm. The 10 µF part is a Murata GRM21BR61C106KE15: 10 µF, 16 V, X5R, 0805. The 5.15 V rail stays well under 16 V. The BQ24074 IN pin takes its own input capacitor, separate from the DP1435-5V output capacitors.
 
 The BQ24074 typical application uses 1 µF on IN, 4.7 µF on OUT, and 4.7 µF on BAT. The board uses a Murata GRM188R61C105KA12 1 µF 16 V X5R 0603 on IN, and Murata GRM188R61C475KE11 4.7 µF 16 V X5R 0603 parts on OUT and BAT. Fast-charge current is KISET / RISET, with KISET typically 890 AΩ. For 500 mA, RISET is 1.78 kohm, a 1 percent resistor from ISET to ground. The PoE input is an adapter, not a USB port, so EN2 is tied to OUT and EN1 is tied to ground. That selects the ILIM resistor. KILIM is typically 1610 AΩ, so a 1.18 kohm 1 percent resistor from ILIM to ground sets the input limit to about 1.36 A. That covers the system load plus the 500 mA charge current, and it stays under the DP1435-5V 2.4 A rating. ITERM is left open, so termination is the default 10 percent of fast-charge current, 50 mA. TMR is left open, so the default safety timers apply: 30 minutes pre-charge and 5 hours fast-charge. CE is tied to ground so charging stays enabled. Until the cell pouch is chosen, TS is held at a valid level with a 10 kohm resistor to ground. CHG and PGOOD are open-drain outputs. CHG pulls low while the battery is charging on the first charge cycle after power-up, CE going low, or exiting overvoltage. Later refresh charges leave CHG high-impedance. CHG flashes at about 2 Hz on a safety-timer fault. PGOOD pulls low when the input is a valid source: above the battery plus the input detect threshold, and below overvoltage. Each pin can sink 15 mA and is rated to 7 V. TI asks for a 1 kohm to 100 kohm pull-up to the logic rail, and for processor monitoring recommends a pull-up on the order of 100 kohm. The board uses a Yageo RC0603FR-07100KL 100 kohm 1 percent 0603 resistor from each pin to 3.3 V. CHG goes to ESP32-S3 GPIO38. PGOOD goes to GPIO39. ESPHome reads both as inverted GPIO binary sensors, so a low pin reports charging or PoE present. PGOOD is the PoE-present sense, because the BQ24074 input is the DP1435-5V 5.15 V rail. The board does not add status LEDs on these pins.
+
+Battery voltage is read from the BQ24074 BAT pin, not from OUT. OUT is regulated to 4.4 V while PoE is present, so it does not show the cell voltage. A single-cell LiPo reaches 4.2 V, which is above the ESP32-S3 ADC range. Two Yageo RC0603FR-07100KL 100 kohm 1 percent 0603 resistors divide BAT by two. At 4.2 V the ADC pin sees 2.1 V, inside the ESP32-S3 12 dB range of about 0 V to 2.9 V. The divider draws about 21 µA at 4.2 V. GPIO1 is ADC1_CH0. A Murata GRM188R71H104KA93 100 nF capacitor sits from GPIO1 to ground, matching the ESP32-S3 datasheet ADC measurement setup. ESPHome uses the `adc` sensor on GPIO1 with `attenuation: 12db` and a multiply filter of 2.0.
 
 The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a TPS63021. That converter makes the 3.3 V rail for the ESP, display, sensors, and W5500. Its input range is 1.8 V to 5.5 V, and it can supply 2 A at 3.3 V when the input is above 2.5 V. The 3.3 V load is about 280 mA.
 
@@ -130,6 +133,7 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - The display and the W5500 share one hardware SPI bus on the FSPI pins: GPIO12 clock, GPIO11 MOSI, and GPIO13 MISO. Each device has its own chip select. The W5500 uses SPI mode 0 or mode 3
 - GPIO map:
   - GPIO0: boot strap, 10 kohm pull-up, boot switch to ground
+  - GPIO1: battery voltage ADC
   - GPIO4: LCD_RST
   - GPIO5: LCD_BL PWM
   - GPIO6: TP_INT
@@ -150,7 +154,7 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
   - GPIO21: cool relay gate
   - GPIO38: BQ24074 CHG
   - GPIO39: BQ24074 PGOOD
-- GPIO3, GPIO45, and GPIO46 stay unused so the strapping pins keep their default levels. GPIO1, GPIO2, GPIO40 through GPIO44, GPIO47, and GPIO48 stay spare. GPIO43 and GPIO44 are UART0
+- GPIO3, GPIO45, and GPIO46 stay unused so the strapping pins keep their default levels. GPIO2, GPIO40 through GPIO44, GPIO47, and GPIO48 stay spare. GPIO43 and GPIO44 are UART0
 - The W5500 takes a Murata GRM188R71H104KA93 0.1 µF capacitor at each AVDD and VDD pin, a Murata GRM21BR61C106KE15 10 µF 16 V bulk capacitor on digital 3.3 V and on analog 3.3 V, and a Murata BLM18PG121SN1 ferrite bead between those rails. RSTn and SCSn each have a 4.7 kohm pull-up to 3.3 V. PMODE pins stay unconnected for auto-negotiation
 - The module runs from the 3.3 V rail. Espressif requires that rail to supply at least 500 mA. The TPS63021 can supply 2 A at 3.3 V
 - The module peripheral schematic places a Murata GRM188R60J226MEA0 22 µF 6.3 V X5R 0603 and a Murata GRM188R71H104KA93 100 nF from the module 3.3 V pin to ground, close to the module
