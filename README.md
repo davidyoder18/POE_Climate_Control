@@ -12,6 +12,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 - Native USB download and logs on a GCT USB4085-GF-A Type-C receptacle, with 5.1 kohm CC pull-downs and an ST USBLC6-2SC6 ESD protector. USB VBUS does not power the board
 - 3.3 V from a TPS63021 with a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, and three 22 µF output capacitors
 - 5 V relay-coil rail from a TPS61023 with a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors
+- Remaining resistors are Yageo RC0603 1 percent 0603 parts, with Yageo RC0603JR-070RL 0 ohm jumpers
 - Setpoints retained across power cycles
 
 ## Repository layout
