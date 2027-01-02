@@ -10,7 +10,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 - 80 × 130 mm faceplate on a US single-gang box, with the display in portrait and the box screws on a rear bracket behind the screen. Enclosure depth behind the faceplate is 45 mm
 - Adafruit 328 protected 2500 mAh LiPo, 50 × 60 × 7.3 mm, plugged into a JST B2B-PH-K-S header
 - 74 × 124 mm four-layer PCB with four M3 mounting holes, inset 3 mm from the faceplate
-- EasyEDA schematic and four-layer PCB: Power, MCU, Ethernet, Display, Relays, and Sensors pages
+- EasyEDA schematic and four-layer PCB: Power, MCU, Ethernet, Display, Relays, and Sensors pages. The MCU page maps the ESP32-S3-WROOM-1 pins, reset and boot switches, and native USB
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, driven by AO3400A MOSFETs with 1N4148WS flyback diodes, landed on a Phoenix Contact 1952283 push-in plug and 1844236 header for R/C/W/Y, with off / heat / cool / auto
 - ESP32-S3-WROOM-1-N16R8 with 22 µF and 100 nF module decoupling, a 10 kohm and 1 µF EN delay, a 10 kohm GPIO0 pull-up, T-MEC NTC013-AA1J-A160T reset and boot switches, and a GPIO map that shares FSPI between the display and the W5500, plus a WIZnet W5500 with 0.1 µF pin decoupling, 10 µF bulk capacitors, a Murata BLM18PG121SN1 ferrite bead, 4.7 kohm RSTn and SCSn pull-ups, an Abracon ABM8 25 MHz crystal, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
 - Native USB download and logs on a GCT USB4085-GF-A Type-C receptacle, with 5.1 kohm CC pull-downs and an ST USBLC6-2SC6 ESD protector. USB VBUS does not power the board

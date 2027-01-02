@@ -153,6 +153,11 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - TPS61023 VIN and EN are SYS. VOUT is 5V_COIL. The XEL4030-102MEC sits between SW and VIN. The 10 µF and 100 nF capacitors sit at VIN. Two 22 µF capacitors sit at VOUT. FB takes the 732 kohm resistor from VOUT and the 100 kohm resistor to ground, with the 220 pF capacitor across the 732 kohm resistor
 - Battery voltage is divided from BAT by two 100 kohm resistors into GPIO1, with 100 nF at the ADC pin
 - The MCU page holds the ESP32-S3-WROOM-1-N16R8, reset and boot switches, native USB, and the GPIO map already recorded
+- ESP32-S3-WROOM-1 pins: 1 GND, 2 3V3, 3 EN, 4 GPIO4, 5 GPIO5, 6 GPIO6, 7 GPIO7, 8 GPIO15, 9 GPIO16, 10 GPIO17, 11 GPIO18, 12 GPIO8, 13 GPIO19, 14 GPIO20, 15 GPIO3, 16 GPIO46, 17 GPIO9, 18 GPIO10, 19 GPIO11, 20 GPIO12, 21 GPIO13, 22 GPIO14, 23 GPIO21, 24 GPIO47, 25 GPIO48, 26 GPIO45, 27 GPIO0, 28 GPIO35, 29 GPIO36, 30 GPIO37, 31 GPIO38, 32 GPIO39, 33 GPIO40, 34 GPIO41, 35 GPIO42, 36 GPIO44, 37 GPIO43, 38 GPIO2, 39 GPIO1, 40 GND, 41 EPAD GND. Pins 1, 40, and 41 go to GND. Pin 2 is 3V3, with the 22 µF and 100 nF capacitors at the pin
+- EN has the 10 kohm pull-up to 3V3, the 1 µF capacitor to GND, and the reset switch to GND. GPIO0 has the 10 kohm pull-up to 3V3 and the boot switch to GND. Each NTC013-AA1J-A160T is SPST normally open: terminals 1 and 2 are common, terminals 3 and 4 are common, and a press joins those two pairs
+- GPIO map on the MCU page: GPIO1 battery ADC, GPIO4 LCD_RST, GPIO5 LCD_BL, GPIO6 TP_INT, GPIO7 TP_RST, GPIO8 I2C SDA, GPIO9 LCD_DC, GPIO10 LCD_CS, GPIO11 SPI MOSI, GPIO12 SPI clock, GPIO13 SPI MISO, GPIO14 W5500 SCSn, GPIO15 W5500 RSTn, GPIO16 W5500 INTn, GPIO17 heat relay gate, GPIO18 I2C SCL, GPIO19 USB_D−, GPIO20 USB_D+, GPIO21 cool relay gate, GPIO38 BQ24074 CHG, GPIO39 BQ24074 PGOOD. GPIO2, GPIO40 through GPIO44, GPIO47, and GPIO48 stay spare. GPIO3, GPIO35, GPIO36, GPIO37, GPIO45, and GPIO46 stay unused
+- USB4085-GF-A: A1, A12, B1, B12, and the shell go to GND. A4, A9, B4, and B9 are VBUS and go only to the USBLC6-2SC6 VBUS pin. A5 CC1 and B5 CC2 each take a 5.1 kohm pull-down to GND. A6 and B6 are D+. A7 and B7 are D−. A8 and B8 stay unused. Each USB data line has a 22 ohm series resistor to GPIO20 for D+ and GPIO19 for D−
+- USBLC6-2SC6: pins 1 and 6 are I/O1 on D+, pins 3 and 4 are I/O2 on D−, pin 2 is GND, and pin 5 is VBUS with the 100 nF capacitor to GND. USB VBUS does not feed 5V_POE, BAT, SYS, 3V3, or 5V_COIL
 - The Ethernet page holds the W5500, SM13126PEL, RJHSE-5381, crystal, and the WIZnet analog and digital parts. Cable-side center taps leave that page as POE_VA1 and POE_VA2
 - The Display page holds the JST SM15B-GHS-TB. Pin 1 VCC is 3V3. Pin 2 3V3 stays unused. Pin 3 is GND. Pin 4 MISO is GPIO13. Pin 5 MOSI is GPIO11. Pin 6 SCLK is GPIO12. Pin 7 SD_CS stays unused. Pin 8 LCD_CS is GPIO10 with the 4.7 kohm pull-up. Pin 9 LCD_DC is GPIO9. Pin 10 LCD_RST is GPIO4. Pin 11 LCD_BL is GPIO5 with the 10 kohm pulldown. Pin 12 TP_SDA is GPIO8. Pin 13 TP_SCL is GPIO18. Pin 14 TP_INT is GPIO6. Pin 15 TP_RST is GPIO7
 - The Relays page holds the two G5Q-1A4 DC5 coils, AO3400A drivers, 1N4148WS diodes, and the 1844236 header. R feeds both commons. W is heat normally-open. Y is cool normally-open. C stays isolated from GND
@@ -238,5 +243,5 @@ This repository is the home for the whole design:
 
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
-- EasyEDA schematic pages for Power, MCU, Ethernet, Display, Relays, and Sensors
+- EasyEDA schematic files for the Power, MCU, Ethernet, Display, Relays, and Sensors pages
 - EasyEDA PCB layout on the 74 × 124 mm four-layer outline
