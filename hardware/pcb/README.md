@@ -9,6 +9,6 @@ The board has to cover:
 - Temperature, humidity, and ambient light sensors: SHT45 and VEML7700, each with a 100 nF decoupling capacitor, sharing one 3.3 V I2C bus with 4.7 kohm pull-up resistors on SDA and SCL
 - Capacitive touch display connector: JST SM15B-GHS-TB for the 15-pin GH-to-GH cable
 - Two relay outputs: each G5Q-1A4 DC5 coil is switched by an AOS AO3400A with a 100 ohm gate resistor, a 10 kohm gate pulldown, and an onsemi 1N4148WS flyback diode. HVAC wires land on a Phoenix Contact 1952283 push-in plug mated to a 1844236 header, labeled R, C, W, and Y
-- The ESP32-S3-WROOM-1-N16R8 running ESPHome, with 22 µF and 100 nF at the module 3.3 V pin, a 10 kohm and 1 µF EN delay, a 10 kohm GPIO0 pull-up, and USB Serial/JTAG on GPIO19 and GPIO20. The W5500, SM13126PEL, RJHSE-5381, and the WIZnet analog parts sit beside it
+- The ESP32-S3-WROOM-1-N16R8 running ESPHome, with 22 µF and 100 nF at the module 3.3 V pin, a 10 kohm and 1 µF EN delay, a 10 kohm GPIO0 pull-up, and USB Serial/JTAG on GPIO19 and GPIO20. The W5500 sits beside it, with 0.1 µF at each AVDD and VDD pin, 10 µF 16 V bulk capacitors on digital and analog 3.3 V, a Murata BLM18PG121SN1 ferrite bead between those rails, 4.7 kohm pull-ups on RSTn and SCSn, the SM13126PEL, the RJHSE-5381, and the WIZnet analog parts
 
 Commit the design files. Local KiCad caches and lock files are gitignored.

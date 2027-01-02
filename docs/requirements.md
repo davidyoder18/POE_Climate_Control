@@ -32,6 +32,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - TPS61023 uses a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors for 5 V
 - SHT45 and VEML7700 each take a 100 nF decoupling capacitor. The shared 3.3 V I2C bus uses one pair of 4.7 kohm pull-up resistors
 - ESP32-S3-WROOM-1-N16R8 takes 22 µF and 100 nF at the module 3.3 V pin, a 10 kohm and 1 µF EN delay, and a 10 kohm GPIO0 pull-up
+- W5500 digital support uses 0.1 µF at each AVDD and VDD pin, 10 µF 16 V bulk on digital and analog 3.3 V, a Murata BLM18PG121SN1 ferrite bead, a 4.7 kohm RSTn pull-up, and a 4.7 kohm SCSn pull-up
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -55,7 +56,9 @@ Each G5Q-1A4 DC5 coil is 125 ohm and draws 40 mA at 5 V. Must-operate voltage is
 
 The DP1435-5V extracts power only. Data uses the same RJ45. A Bourns SM13126PEL sits between the W5500 and the jack. It is a 10/100 transformer rated for 350 mA PoE, with center taps on both the W5500 side and the cable side. The cable-side taps feed the DP1435-5V pins VA1 and VA2 for Alternative A. The jack's spare pairs feed pins VB1 and VB2 for Alternative B. Those four PoE nodes carry the 48 V pairs, so they do not use the WIZnet 75 ohm Bob Smith termination. The jack is an Amphenol RJHSE-5381. It has no magnetics and no termination resistors on the spare pairs, and each contact is rated 1.5 A. The shield returns to board ground through 1 nF at 2 kV.
 
-The W5500 analog network follows the WIZnet external-transformer schematic. Each TX and RX line has a 49.9 ohm 1 percent resistor to its device-side center tap. The TX center tap is biased from 3.3 V through 10 ohm. Each RX line has an 82 ohm series resistor and a 6.8 nF DC-blocking capacitor, and the RX center tap goes to ground through 22 nF. TX series damping resistors are 0 ohm. EXRES1 uses 12.4 kohm 1 percent to analog ground. TOCAP uses 4.7 uF. The 1V2O pin uses 10 nF. Digital 3.3 V and analog 3.3 V are separated by a ferrite bead.
+The W5500 analog network follows the WIZnet external-transformer schematic. Each TX and RX line has a 49.9 ohm 1 percent resistor to its device-side center tap. The TX center tap is biased from 3.3 V through 10 ohm. Each RX line has an 82 ohm series resistor and a 6.8 nF DC-blocking capacitor, and the RX center tap goes to ground through 22 nF. TX series damping resistors are 0 ohm. EXRES1 uses 12.4 kohm 1 percent to analog ground. TOCAP uses 4.7 uF. The 1V2O pin uses 10 nF.
+
+The W5500 digital and power pins follow the same WIZnet external-transformer schematic. Each of the six AVDD pins and the digital VDD pin takes a 0.1 µF capacitor to ground, placed at the pin. Analog 3.3 V and digital 3.3 V each take a 10 µF 16 V bulk capacitor. WIZnet asks for a ferrite bead of 100 ohm to 2000 ohm at 100 MHz between digital and analog 3.3 V. The reference schematic uses a 120 ohm 0603 bead. The board uses a Murata BLM18PG121SN1: 120 ohm at 100 MHz, 2 A at 85 °C, 50 mohm maximum DCR, 1.6 × 0.8 × 0.8 mm. That current rating covers the W5500 supply current of about 132 mA. RSTn has an internal pull-up and must stay low for at least 500 µs. A 4.7 kohm resistor pulls RSTn to 3.3 V, matching the WIZ850io module, and the ESP32-S3 can still drive the pin low. SCSn has a 4.7 kohm pull-up so the W5500 stays deselected while the ESP32-S3 pins float during reset. PMODE2, PMODE1, and PMODE0 stay unconnected. Their internal pull-ups select all-capable auto-negotiation. The RSVD pins stay unconnected. VBG stays floating. DNC stays unconnected. INTn is an active-low output to the ESP32-S3. SPI uses mode 0 or mode 3, with SCSn driven by the host so the bus can be shared with the display.
 
 The crystal is an Abracon ABM8-25.000MHZ-D4Y-T: 25 MHz, 18 pF load, ±30 ppm, 3.2 × 2.5 mm, −40 °C to +85 °C. Shunt capacitance is 3 pF maximum. Each crystal pin has an 18 pF capacitor to ground, with a 1 Mohm feedback resistor and a 0 ohm series resistor.
 
@@ -110,7 +113,8 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a 1
 - Firmware is ESPHome on an ESP32-S3-WROOM-1-N16R8, with PSRAM enabled for LVGL
 - Home Assistant is reached over Ethernet on the PoE cable, through a W5500
 - GPIO35, GPIO36, and GPIO37 stay unused. The N16R8 module uses them for octal PSRAM
-- The display and the W5500 may share one hardware SPI bus, each with its own chip select
+- The display and the W5500 may share one hardware SPI bus, each with its own chip select. The W5500 uses SPI mode 0 or mode 3
+- The W5500 takes a 0.1 µF capacitor at each AVDD and VDD pin, a 10 µF 16 V bulk capacitor on digital 3.3 V and on analog 3.3 V, and a Murata BLM18PG121SN1 ferrite bead between those rails. RSTn and SCSn each have a 4.7 kohm pull-up to 3.3 V. PMODE pins stay unconnected for auto-negotiation
 - The module runs from the 3.3 V rail. Espressif requires that rail to supply at least 500 mA. The TPS63021 can supply 2 A at 3.3 V
 - The module peripheral schematic places 22 µF and 100 nF from the module 3.3 V pin to ground, close to the module
 - EN must not float. A 10 kohm resistor pulls EN to 3.3 V, and a 1 µF capacitor from EN to ground delays enable until the rail is stable. A reset button can pull EN to ground
