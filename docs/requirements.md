@@ -24,6 +24,9 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - 3.3 V rail is a TPS63021 buck-boost. 5 V relay-coil rail is a TPS61023 boost
 - Ethernet magnetics are a Bourns SM13126PEL. The jack is an Amphenol RJHSE-5381: shielded, right-angle, no magnetics, all 8 contacts, with link LEDs
 - W5500 analog parts follow the WIZnet external-transformer schematic, with the PoE taps feeding the DP1435-5V. The crystal is an Abracon ABM8-25.000MHZ-D4Y-T
+- DP1435-5V output is decoupled with a Panasonic 16SVP330M 330 µF 16 V polymer capacitor and a 10 µF 16 V ceramic capacitor
+- Each relay coil is switched by an AOS AO3400A N-channel MOSFET, with an onsemi 1N4148WS flyback diode across the coil
+- HVAC wiring lands on a Phoenix Contact 1952283 push-in plug mated to a 1844236 header: R, C, W, and Y
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -31,9 +34,13 @@ The 4 hour budget uses the published display current of 63 mA at 3.3 V, because 
 
 UniFi switches source standard 802.3af/at. The DP1435-5V presents Class 0. Its six-pin package has no class pin, so the class stays at that default. Class 0 asks the switch for the same 12.95 W ceiling as Class 3. The module outputs isolated 5.15 V typical, rated 2.4 A and 12.4 W at 25 °C. That rail feeds the BQ24074. The BQ24074 input operating range is 4.35 V to 10.2 V, so 5.15 V is inside it, including the module's 5 percent line and load regulation and 200 mV peak-to-peak ripple. While PoE is present, the BQ24074 powers the system output and charges the LiPo at 500 mA. With that input, the system output is regulated to 4.4 V. When PoE drops, the battery feeds that system output.
 
+The DP1435-5V datasheet calls for one output decoupling capacitor. The typical-application drawings show the Ethernet termination and do not print that capacitor. The optional LC filter on the same sheet places 330 µF 16 V at the module output and 10 µF 16 V after the inductor. The board uses those two capacitors across VOUT and GND, close to the module pins, and leaves the inductor off. The 330 µF part is a Panasonic 16SVP330M: 330 µF, 16 V, polymer, 16 mΩ at 100 kHz, 10 × 12.7 mm. The 10 µF part is a 16 V ceramic. The 5.15 V rail stays well under 16 V. The BQ24074 IN pin still takes its own 1 µF to 10 µF ceramic.
+
 The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a TPS63021. That converter makes the 3.3 V rail for the ESP, display, sensors, and W5500. Its input range is 1.8 V to 5.5 V, and it can supply 2 A at 3.3 V when the input is above 2.5 V. The 3.3 V load is about 280 mA.
 
 A TPS61023 boosts the same system rail to 5 V for the relay coils. One coil draws 40 mA.
+
+Each G5Q-1A4 DC5 coil is 125 ohm and draws 40 mA at 5 V. Must-operate voltage is 75 percent of rated voltage, 3.75 V. Each coil is switched on the low side by an AOS AO3400A: N-channel, SOT-23, 30 V, 5.7 A, gate threshold 1.45 V maximum, and 48 mohm maximum on-resistance at 2.5 V. The ESP32-S3 GPIO drives the gate through 100 ohm, and a 10 kohm resistor from gate to ground holds the MOSFET off while the pin floats during reset. An onsemi 1N4148WS sits across each coil, cathode to the 5 V coil rail. That diode is SOD-323, 75 V, and 150 mA continuous, which covers the 40 mA coil current.
 
 The DP1435-5V extracts power only. Data uses the same RJ45. A Bourns SM13126PEL sits between the W5500 and the jack. It is a 10/100 transformer rated for 350 mA PoE, with center taps on both the W5500 side and the cable side. The cable-side taps feed the DP1435-5V pins VA1 and VA2 for Alternative A. The jack's spare pairs feed pins VB1 and VB2 for Alternative B. Those four PoE nodes carry the 48 V pairs, so they do not use the WIZnet 75 ohm Bob Smith termination. The jack is an Amphenol RJHSE-5381. It has no magnetics and no termination resistors on the spare pairs, and each contact is rated 1.5 A. The shield returns to board ground through 1 nF at 2 kV.
 
@@ -46,6 +53,7 @@ The RJHSE-5381 LEDs are green on the right and yellow on the left. The right LED
 ## Power
 
 - Primary power is 802.3af Class 0 PoE from a UniFi switch, through an SDaPo DP1435-5V. The module is 35.6 × 14.0 × 16.2 mm, through-hole, and the board takes its isolated 5.15 V output.
+- The DP1435-5V output is decoupled with a Panasonic 16SVP330M 330 µF 16 V polymer capacitor and a 10 µF 16 V ceramic capacitor, placed across VOUT and GND.
 - A protected 2500 mAh single-cell LiPo charges from the PoE supply while PoE is present.
 - A BQ24074 charges the cell at 500 mA and switches the system output to the battery when PoE drops, without resetting the controller.
 - The BQ24074 system output is 4.4 V while the 5.15 V PoE rail is present.
@@ -79,7 +87,8 @@ Light is available for display brightness and as a Home Assistant sensor. Temper
 - Two Omron G5Q-1A4 DC5 relays, exposed individually to Home Assistant
 - Heat call and cool call, as dry contacts on the normally-open terminals
 - Contacts rated 10 A at 125 VAC, used on a 24 VAC class 2 HVAC circuit
-- Each 5 V coil draws 40 mA. The ESP32-S3 drives each coil through a transistor, with a flyback diode across the coil
+- Each 5 V coil draws 40 mA. The ESP32-S3 drives each coil through an AOS AO3400A, with an onsemi 1N4148WS flyback diode across the coil
+- HVAC wires land on a Phoenix Contact 1952283 (FMC 1,5/ 4-ST-3,5) plug that mates with a 1844236 (MC 1,5/ 4-G-3,5) header: 4 positions, 3.5 mm pitch, side entry, push-in spring clamp, COMBICON FMC 1,5. The header is horizontal, through-hole, wave solder. The plug is rated 8 A at 160 V IEC, 8 A at 150 V UL in use group B for field wiring, and 8 A at 50 V UL in use group C for factory wiring. The header is rated 8 A at 160 V IEC and 8 A at 300 V UL in use groups B and D. Plug wire range is 24 AWG to 16 AWG, so 18 AWG thermostat wire fits. Strip length is 10 mm. The terminals are R, C, W, and Y. R feeds both relay commons. W is the heat normally-open contact. Y is the cool normally-open contact. C is a landing for the transformer common and stays isolated from board ground
 - On-device logic drives the relays from mode, setpoints, and measured temperature
 - Home Assistant can change mode and setpoints. It does not have to turn the relays on itself for normal operation
 
@@ -116,8 +125,6 @@ This repository is the home for the whole design:
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
 - Length of the 15-pin GH-to-GH display cable, once the enclosure is chosen
-- DP1435-5V output decoupling capacitor. The datasheet calls for one output capacitor and does not give its value. An optional LC filter for lower ripple uses 330 µF
-- Relay coil drivers, flyback diodes, and the HVAC terminal block
 - BQ24074 charge-current resistor for 500 mA, plus the input and output capacitors from the datasheet
 - TPS63021 inductor and capacitors from the datasheet
 - TPS61023 feedback resistors for 5 V, plus its inductor and capacitors
