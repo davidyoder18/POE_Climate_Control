@@ -27,6 +27,8 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - DP1435-5V output is decoupled with a Panasonic 16SVP330M 330 µF 16 V polymer capacitor and a 10 µF 16 V ceramic capacitor
 - Each relay coil is switched by an AOS AO3400A N-channel MOSFET, with an onsemi 1N4148WS flyback diode across the coil
 - HVAC wiring lands on a Phoenix Contact 1952283 push-in plug mated to a 1844236 header: R, C, W, and Y
+- BQ24074 charge current is set to 500 mA by a 1.78 kohm 1 percent ISET resistor. Input current limit is about 1.36 A from a 1.18 kohm ILIM resistor
+- TPS63021 uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, three 22 µF output capacitors, and a 100 nF VINA capacitor
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -34,9 +36,13 @@ The 4 hour budget uses the published display current of 63 mA at 3.3 V, because 
 
 UniFi switches source standard 802.3af/at. The DP1435-5V presents Class 0. Its six-pin package has no class pin, so the class stays at that default. Class 0 asks the switch for the same 12.95 W ceiling as Class 3. The module outputs isolated 5.15 V typical, rated 2.4 A and 12.4 W at 25 °C. That rail feeds the BQ24074. The BQ24074 input operating range is 4.35 V to 10.2 V, so 5.15 V is inside it, including the module's 5 percent line and load regulation and 200 mV peak-to-peak ripple. While PoE is present, the BQ24074 powers the system output and charges the LiPo at 500 mA. With that input, the system output is regulated to 4.4 V. When PoE drops, the battery feeds that system output.
 
-The DP1435-5V datasheet calls for one output decoupling capacitor. The typical-application drawings show the Ethernet termination and do not print that capacitor. The optional LC filter on the same sheet places 330 µF 16 V at the module output and 10 µF 16 V after the inductor. The board uses those two capacitors across VOUT and GND, close to the module pins, and leaves the inductor off. The 330 µF part is a Panasonic 16SVP330M: 330 µF, 16 V, polymer, 16 mΩ at 100 kHz, 10 × 12.7 mm. The 10 µF part is a 16 V ceramic. The 5.15 V rail stays well under 16 V. The BQ24074 IN pin still takes its own 1 µF to 10 µF ceramic.
+The DP1435-5V datasheet calls for one output decoupling capacitor. The typical-application drawings show the Ethernet termination and do not print that capacitor. The optional LC filter on the same sheet places 330 µF 16 V at the module output and 10 µF 16 V after the inductor. The board uses those two capacitors across VOUT and GND, close to the module pins, and leaves the inductor off. The 330 µF part is a Panasonic 16SVP330M: 330 µF, 16 V, polymer, 16 mΩ at 100 kHz, 10 × 12.7 mm. The 10 µF part is a 16 V ceramic. The 5.15 V rail stays well under 16 V. The BQ24074 IN pin takes its own input capacitor, separate from the DP1435-5V output capacitors.
+
+The BQ24074 typical application uses 1 µF on IN, 4.7 µF on OUT, and 4.7 µF on BAT. The board uses those three 16 V ceramics. Fast-charge current is KISET / RISET, with KISET typically 890 AΩ. For 500 mA, RISET is 1.78 kohm, a 1 percent resistor from ISET to ground. The PoE input is an adapter, not a USB port, so EN2 is tied to OUT and EN1 is tied to ground. That selects the ILIM resistor. KILIM is typically 1610 AΩ, so a 1.18 kohm 1 percent resistor from ILIM to ground sets the input limit to about 1.36 A. That covers the system load plus the 500 mA charge current, and it stays under the DP1435-5V 2.4 A rating. ITERM is left open, so termination is the default 10 percent of fast-charge current, 50 mA. TMR is left open, so the default safety timers apply: 30 minutes pre-charge and 5 hours fast-charge. CE is tied to ground so charging stays enabled. Until the cell pouch is chosen, TS is held at a valid level with a 10 kohm resistor to ground.
 
 The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a TPS63021. That converter makes the 3.3 V rail for the ESP, display, sensors, and W5500. Its input range is 1.8 V to 5.5 V, and it can supply 2 A at 3.3 V when the input is above 2.5 V. The 3.3 V load is about 280 mA.
+
+The TPS63021 typical application uses a 1.5 µH inductor with three 22 µF output capacitors. The inductor is a Coilcraft XFL4020-152MEC: 1.5 µH, 4.1 A saturation at a 10 percent inductance drop, 14.4 mohm typical DCR, 4.0 × 4.0 × 2.1 mm. That saturation current covers the 280 mA rail and the converter's 2 A rating at 3.3 V. Input capacitance is two Murata GRM188R60J106ME84 10 µF 6.3 V X5R ceramics in 0603, placed at VIN. Output capacitance is three Murata GRM188R60J226MEA0 22 µF 6.3 V X5R ceramics in 0603, placed at VOUT. VINA takes a 100 nF ceramic, and that value stays at or below 0.22 µF. FB is tied to VOUT because the TPS63021 is the fixed 3.3 V version. EN is tied to the input so the converter starts with the system rail.
 
 A TPS61023 boosts the same system rail to 5 V for the relay coils. One coil draws 40 mA.
 
@@ -55,9 +61,9 @@ The RJHSE-5381 LEDs are green on the right and yellow on the left. The right LED
 - Primary power is 802.3af Class 0 PoE from a UniFi switch, through an SDaPo DP1435-5V. The module is 35.6 × 14.0 × 16.2 mm, through-hole, and the board takes its isolated 5.15 V output.
 - The DP1435-5V output is decoupled with a Panasonic 16SVP330M 330 µF 16 V polymer capacitor and a 10 µF 16 V ceramic capacitor, placed across VOUT and GND.
 - A protected 2500 mAh single-cell LiPo charges from the PoE supply while PoE is present.
-- A BQ24074 charges the cell at 500 mA and switches the system output to the battery when PoE drops, without resetting the controller.
+- A BQ24074 charges the cell at 500 mA and switches the system output to the battery when PoE drops, without resetting the controller. Charge current is set by a 1.78 kohm 1 percent resistor. Input, output, and battery pins use 1 µF, 4.7 µF, and 4.7 µF ceramics.
 - The BQ24074 system output is 4.4 V while the 5.15 V PoE rail is present.
-- A TPS63021 makes 3.3 V from the system rail. A TPS61023 makes 5 V for the relay coils.
+- A TPS63021 makes 3.3 V from the system rail. It uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, and three 22 µF output capacitors. A TPS61023 makes 5 V for the relay coils.
 - Battery power includes the relay coils, not only the logic and the display.
 - The 2500 mAh cell is sized for about 4 hours. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it. The W5500 draws about 65 mA with no link and about 132 mA typical at 3.3 V while transmitting on a 100 M link.
 
@@ -125,8 +131,6 @@ This repository is the home for the whole design:
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
 - Length of the 15-pin GH-to-GH display cable, once the enclosure is chosen
-- BQ24074 charge-current resistor for 500 mA, plus the input and output capacitors from the datasheet
-- TPS63021 inductor and capacitors from the datasheet
 - TPS61023 feedback resistors for 5 V, plus its inductor and capacitors
 - Cell outline and connector, once a 2500 mAh pouch that fits the enclosure is chosen
 - Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box
