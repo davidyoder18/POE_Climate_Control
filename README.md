@@ -8,7 +8,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 - SHT45 temperature and humidity, VEML7700 ambient light, each with a 100 nF decoupling capacitor, on one I2C bus with 4.7 kohm pull-ups
 - Waveshare 3.5 inch capacitive touch display (ST7796S and FT6336U, ESPHome), connected by a 15-pin GH-to-GH cable to a JST SM15B-GHS-TB
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, driven by AO3400A MOSFETs with 1N4148WS flyback diodes, landed on a Phoenix Contact 1952283 push-in plug and 1844236 header for R/C/W/Y, with off / heat / cool / auto
-- ESP32-S3-WROOM-1-N16R8, WIZnet W5500 with an Abracon ABM8 25 MHz crystal, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
+- ESP32-S3-WROOM-1-N16R8 with 22 µF and 100 nF module decoupling, a 10 kohm and 1 µF EN delay, and a 10 kohm GPIO0 pull-up, plus a WIZnet W5500 with an Abracon ABM8 25 MHz crystal, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
 - 3.3 V from a TPS63021 with a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, and three 22 µF output capacitors
 - 5 V relay-coil rail from a TPS61023 with a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors
 - Setpoints retained across power cycles

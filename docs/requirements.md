@@ -31,6 +31,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - TPS63021 uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, three 22 µF output capacitors, and a 100 nF VINA capacitor
 - TPS61023 uses a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors for 5 V
 - SHT45 and VEML7700 each take a 100 nF decoupling capacitor. The shared 3.3 V I2C bus uses one pair of 4.7 kohm pull-up resistors
+- ESP32-S3-WROOM-1-N16R8 takes 22 µF and 100 nF at the module 3.3 V pin, a 10 kohm and 1 µF EN delay, and a 10 kohm GPIO0 pull-up
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -110,6 +111,12 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a 1
 - Home Assistant is reached over Ethernet on the PoE cable, through a W5500
 - GPIO35, GPIO36, and GPIO37 stay unused. The N16R8 module uses them for octal PSRAM
 - The display and the W5500 may share one hardware SPI bus, each with its own chip select
+- The module runs from the 3.3 V rail. Espressif requires that rail to supply at least 500 mA. The TPS63021 can supply 2 A at 3.3 V
+- The module peripheral schematic places 22 µF and 100 nF from the module 3.3 V pin to ground, close to the module
+- EN must not float. A 10 kohm resistor pulls EN to 3.3 V, and a 1 µF capacitor from EN to ground delays enable until the rail is stable. A reset button can pull EN to ground
+- GPIO0 has a 10 kohm pull-up to 3.3 V so the module boots from flash. A boot button can pull GPIO0 to ground for download mode. GPIO0 has no large capacitor
+- GPIO45 and GPIO46 keep their default strapping levels. The N16R8 module fixes VDD_SPI in eFuse, so GPIO45 does not set the PSRAM voltage
+- Firmware download and logs use the native USB Serial/JTAG pins, GPIO19 for USB_D− and GPIO20 for USB_D+. Each USB line has a 22 ohm series resistor
 - Sensors, mode, both setpoints, and both relays are entities in Home Assistant
 - The device still enforces setpoints if Home Assistant or the Ethernet link is unreachable
 
