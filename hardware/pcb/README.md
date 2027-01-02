@@ -6,7 +6,7 @@ The board has to cover:
 
 - PoE powered-device input, with a Panasonic 16SVP330M 330 µF 16 V polymer capacitor and a 10 µF 16 V ceramic capacitor on the DP1435-5V output, and the regulator rails the rest of the circuit needs. The TPS63021 3.3 V rail uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, three 22 µF output capacitors, and a 100 nF VINA capacitor. The TPS61023 5 V rail uses a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors
 - LiPo charge and an automatic switchover when PoE drops: BQ24074 with a 1.78 kohm ISET resistor, a 1.18 kohm ILIM resistor, and 1 µF, 4.7 µF, and 4.7 µF ceramics on IN, OUT, and BAT
-- Temperature, humidity, and ambient light sensors
+- Temperature, humidity, and ambient light sensors: SHT45 and VEML7700, each with a 100 nF decoupling capacitor, sharing one 3.3 V I2C bus with 4.7 kohm pull-up resistors on SDA and SCL
 - Capacitive touch display connector: JST SM15B-GHS-TB for the 15-pin GH-to-GH cable
 - Two relay outputs: each G5Q-1A4 DC5 coil is switched by an AOS AO3400A with a 100 ohm gate resistor, a 10 kohm gate pulldown, and an onsemi 1N4148WS flyback diode. HVAC wires land on a Phoenix Contact 1952283 push-in plug mated to a 1844236 header, labeled R, C, W, and Y
 - The ESP module running ESPHome, with the W5500, SM13126PEL, RJHSE-5381, and the WIZnet analog parts

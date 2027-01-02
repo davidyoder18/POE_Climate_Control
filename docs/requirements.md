@@ -30,6 +30,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - BQ24074 charge current is set to 500 mA by a 1.78 kohm 1 percent ISET resistor. Input current limit is about 1.36 A from a 1.18 kohm ILIM resistor
 - TPS63021 uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, three 22 µF output capacitors, and a 100 nF VINA capacitor
 - TPS61023 uses a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors for 5 V
+- SHT45 and VEML7700 each take a 100 nF decoupling capacitor. The shared 3.3 V I2C bus uses one pair of 4.7 kohm pull-up resistors
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -76,6 +77,8 @@ The RJHSE-5381 LEDs are green on the right and yellow on the left. The right LED
 - Ambient light from a VEML7700
 
 Light is available for display brightness and as a Home Assistant sensor. Temperature and humidity feed the on-device control and Home Assistant.
+
+The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a 100 nF capacitor from VDD to ground, close to the sensor. The I2C address is 0x44. The center die pad stays unsoldered, as Sensirion recommends. The VEML7700 also runs from 3.3 V and takes a 100 nF capacitor at VDD. Vishay marks the 10 ohm series resistor and 10 µF capacitor as optional for a disturbed supply, so those stay off. The VEML7700 I2C address is 0x10. The display touch controller is at 0x38, so the three devices share one I2C bus. One pair of 4.7 kohm pull-up resistors from SDA and SCL to 3.3 V serves that bus. That value is inside the VEML7700 range of 2.2 kohm to 4.7 kohm and above the SHT45 minimum of 390 ohm. The Waveshare module routes touch I2C through a TXS0108E, which already has internal pull-ups on the cable side.
 
 ## Display
 
