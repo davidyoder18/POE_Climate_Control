@@ -10,6 +10,7 @@ Wall controller that measures the room, shows status on a capacitive touch displ
 - Heat and cool calls on two Omron G5Q-1A4 DC5 dry-contact relays, driven by AO3400A MOSFETs with 1N4148WS flyback diodes, landed on a Phoenix Contact 1952283 push-in plug and 1844236 header for R/C/W/Y, with off / heat / cool / auto
 - ESP32-S3-WROOM-1-N16R8, WIZnet W5500 with an Abracon ABM8 25 MHz crystal, Bourns SM13126PEL magnetics, and an Amphenol RJHSE-5381 jack, Home Assistant via ESPHome over Ethernet
 - 3.3 V from a TPS63021 with a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, and three 22 µF output capacitors
+- 5 V relay-coil rail from a TPS61023 with a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors
 - Setpoints retained across power cycles
 
 ## Repository layout

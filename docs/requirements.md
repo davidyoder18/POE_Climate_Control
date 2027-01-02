@@ -29,6 +29,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - HVAC wiring lands on a Phoenix Contact 1952283 push-in plug mated to a 1844236 header: R, C, W, and Y
 - BQ24074 charge current is set to 500 mA by a 1.78 kohm 1 percent ISET resistor. Input current limit is about 1.36 A from a 1.18 kohm ILIM resistor
 - TPS63021 uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, three 22 µF output capacitors, and a 100 nF VINA capacitor
+- TPS61023 uses a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors for 5 V
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -45,6 +46,8 @@ The 4.4 V system rail, and the battery voltage when PoE is absent, both feed a T
 The TPS63021 typical application uses a 1.5 µH inductor with three 22 µF output capacitors. The inductor is a Coilcraft XFL4020-152MEC: 1.5 µH, 4.1 A saturation at a 10 percent inductance drop, 14.4 mohm typical DCR, 4.0 × 4.0 × 2.1 mm. That saturation current covers the 280 mA rail and the converter's 2 A rating at 3.3 V. Input capacitance is two Murata GRM188R60J106ME84 10 µF 6.3 V X5R ceramics in 0603, placed at VIN. Output capacitance is three Murata GRM188R60J226MEA0 22 µF 6.3 V X5R ceramics in 0603, placed at VOUT. VINA takes a 100 nF ceramic, and that value stays at or below 0.22 µF. FB is tied to VOUT because the TPS63021 is the fixed 3.3 V version. EN is tied to the input so the converter starts with the system rail.
 
 A TPS61023 boosts the same system rail to 5 V for the relay coils. One coil draws 40 mA.
+
+The TPS61023 typical 5 V application uses a 1 µH inductor, a 10 µF input capacitor, and two 22 µF output capacitors. The inductor is a Coilcraft XEL4030-102MEC: 1.0 µH, 9.0 A saturation at a 30 percent inductance drop, 8.89 mohm typical DCR, 4.0 × 4.0 × 3.1 mm. That saturation current covers the 40 mA coil load. Input capacitance is a Murata GRM188R61A106MAAL 10 µF 10 V X5R ceramic in 0603, placed at VIN, with a 100 nF ceramic beside it. Output capacitance is two Murata GRM188R61A226ME15 22 µF 10 V X5R ceramics in 0603, placed at VOUT. The 10 V rating leaves margin above the 5 V rail. Output voltage is set by a 732 kohm 1 percent resistor from VOUT to FB and a 100 kohm 1 percent resistor from FB to ground. A 220 pF feedforward capacitor sits across the 732 kohm resistor, which sets the datasheet 1 kHz zero for output capacitance above 40 µF. EN is tied to the input so the 5 V rail starts with the system rail.
 
 Each G5Q-1A4 DC5 coil is 125 ohm and draws 40 mA at 5 V. Must-operate voltage is 75 percent of rated voltage, 3.75 V. Each coil is switched on the low side by an AOS AO3400A: N-channel, SOT-23, 30 V, 5.7 A, gate threshold 1.45 V maximum, and 48 mohm maximum on-resistance at 2.5 V. The ESP32-S3 GPIO drives the gate through 100 ohm, and a 10 kohm resistor from gate to ground holds the MOSFET off while the pin floats during reset. An onsemi 1N4148WS sits across each coil, cathode to the 5 V coil rail. That diode is SOD-323, 75 V, and 150 mA continuous, which covers the 40 mA coil current.
 
@@ -63,7 +66,7 @@ The RJHSE-5381 LEDs are green on the right and yellow on the left. The right LED
 - A protected 2500 mAh single-cell LiPo charges from the PoE supply while PoE is present.
 - A BQ24074 charges the cell at 500 mA and switches the system output to the battery when PoE drops, without resetting the controller. Charge current is set by a 1.78 kohm 1 percent resistor. Input, output, and battery pins use 1 µF, 4.7 µF, and 4.7 µF ceramics.
 - The BQ24074 system output is 4.4 V while the 5.15 V PoE rail is present.
-- A TPS63021 makes 3.3 V from the system rail. It uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, and three 22 µF output capacitors. A TPS61023 makes 5 V for the relay coils.
+- A TPS63021 makes 3.3 V from the system rail. It uses a Coilcraft XFL4020-152MEC 1.5 µH inductor, two 10 µF input capacitors, and three 22 µF output capacitors. A TPS61023 makes 5 V for the relay coils. It uses a Coilcraft XEL4030-102MEC 1 µH inductor, a 10 µF input capacitor, two 22 µF output capacitors, and 732 kohm and 100 kohm feedback resistors.
 - Battery power includes the relay coils, not only the logic and the display.
 - The 2500 mAh cell is sized for about 4 hours. The display draws about 63 mA at 3.3 V with the backlight up, and the backlight pin can dim it. The W5500 draws about 65 mA with no link and about 132 mA typical at 3.3 V while transmitting on a 100 M link.
 
@@ -131,6 +134,5 @@ This repository is the home for the whole design:
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
 - Length of the 15-pin GH-to-GH display cable, once the enclosure is chosen
-- TPS61023 feedback resistors for 5 V, plus its inductor and capacitors
 - Cell outline and connector, once a 2500 mAh pouch that fits the enclosure is chosen
 - Faceplate outline around the 3.5 inch screen, screwed to a US single-gang box
