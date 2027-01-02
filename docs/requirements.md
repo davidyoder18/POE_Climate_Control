@@ -36,6 +36,7 @@ A single wall-mounted climate controller. It senses the room, lets someone adjus
 - Native USB uses a GCT USB4085-GF-A Type-C receptacle, 5.1 kohm CC pull-downs, and an ST USBLC6-2SC6 ESD protector. USB VBUS does not power the board
 - Display backlight is dimmed by ESP32-S3 PWM on LCD_BL. The Waveshare module already switches the LEDs with an SS8050. A 10 kohm pulldown holds LCD_BL low during reset
 - Display control uses LCD_CS, LCD_DC, LCD_RST, TP_INT, and TP_RST. LCD_CS has a 4.7 kohm pull-up. The Waveshare module already pull-ups the reset pins and routes TP_INT through a TXS0108E
+- Reset and boot use two T-MEC NTC013-AA1J-A160T tact switches. Reset pulls EN to ground. Boot pulls GPIO0 to ground
 
 Heat and cool are not called at the same time. Battery sizing assumes the ESP32-S3, the display, the W5500, and one relay coil.
 
@@ -127,8 +128,9 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a 1
 - The W5500 takes a 0.1 µF capacitor at each AVDD and VDD pin, a 10 µF 16 V bulk capacitor on digital 3.3 V and on analog 3.3 V, and a Murata BLM18PG121SN1 ferrite bead between those rails. RSTn and SCSn each have a 4.7 kohm pull-up to 3.3 V. PMODE pins stay unconnected for auto-negotiation
 - The module runs from the 3.3 V rail. Espressif requires that rail to supply at least 500 mA. The TPS63021 can supply 2 A at 3.3 V
 - The module peripheral schematic places 22 µF and 100 nF from the module 3.3 V pin to ground, close to the module
-- EN must not float. A 10 kohm resistor pulls EN to 3.3 V, and a 1 µF capacitor from EN to ground delays enable until the rail is stable. A reset button can pull EN to ground
-- GPIO0 has a 10 kohm pull-up to 3.3 V so the module boots from flash. A boot button can pull GPIO0 to ground for download mode. GPIO0 has no large capacitor
+- EN must not float. A 10 kohm resistor pulls EN to 3.3 V, and a 1 µF capacitor from EN to ground delays enable until the rail is stable
+- GPIO0 has a 10 kohm pull-up to 3.3 V so the module boots from flash. GPIO0 has no large capacitor
+- Reset and boot each use a T-MEC NTC013-AA1J-A160T: SMT, vertical, normally open, 4.20 × 3.20 × 2.50 mm, 160 gf, 0.20 mm travel, J terminals, 100,000 cycles. The NTC013 series is rated 16 V and 50 mA. The reset switch pulls EN to ground and must stay closed at least 50 µs. The boot switch pulls GPIO0 to ground. Joint download boot is GPIO0 low and GPIO46 low: hold boot, press and release reset, then release boot. Native USB Serial/JTAG can also download without those buttons
 - GPIO45 and GPIO46 keep their default strapping levels. The N16R8 module fixes VDD_SPI in eFuse, so GPIO45 does not set the PSRAM voltage
 - Firmware download and logs use the native USB Serial/JTAG pins, GPIO19 for USB_D− and GPIO20 for USB_D+. Each USB line has a 22 ohm series resistor
 - The USB connector is a GCT USB4085-GF-A: USB 2.0 Type-C receptacle, 16 contacts, through-hole, top mount, horizontal, side entry, 3.46 mm profile, 9.17 mm body length, 48 V, 5 A, 20,000 mating cycles. A6 is tied to B6 as D+, and A7 is tied to B7 as D−. SBU1 and SBU2 stay unused. The shell goes to board ground
