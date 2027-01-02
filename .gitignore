@@ -11,11 +11,10 @@ desktop.ini
 **/.esphome/
 secrets.yaml
 
-# KiCad local files
+# EasyEDA local files
 *-backups/
-fp-info-cache
-*.kicad_prl
-~*.lck
+*.epro.bak
+*.json.bak
 _autosave*
 
 # CAD backups

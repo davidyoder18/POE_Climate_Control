@@ -139,6 +139,25 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - The JST SM15B-GHS-TB sits near the display cable
 - The Adafruit 328 pouch sits in the enclosure beside the board, inside the 45 mm depth
 
+## Schematic
+
+- Schematic capture and PCB layout use EasyEDA. The project lives in `hardware/pcb/` as `climate-controller`. Schematic pages are Power, MCU, Ethernet, Display, Relays, and Sensors. The PCB is the 74 × 124 mm four-layer 1.6 mm board
+- EasyEDA net classes are Power, Signal, USB, and Ethernet. Power covers 5V_POE, BAT, SYS, 3V3, 5V_COIL, and GND. USB covers the 90 ohm differential pair. Ethernet covers the W5500 differential pairs and the PoE pairs. Signal covers the remaining nets
+- EasyEDA design rules follow a four-layer JLCPCB-style stack: top signal, inner ground, inner power, bottom signal. USB and Ethernet pairs stay length-matched over continuous ground
+- Nets that cross pages are POE_VA1, POE_VA2, POE_VB1, POE_VB2, 5V_POE, BAT, SYS, 3V3, 5V_COIL, and GND. USB VBUS stays on the MCU page and does not join those rails
+- The Power page holds the DP1435-5V, BQ24074, TPS63021, TPS61023, battery header, and their passives
+- DP1435-5V pins: 1 VA1, 2 VA2, 3 VB1, 4 VB2, 5 GND, 6 VOUT. VOUT is 5V_POE. The Panasonic 16SVP330M and Murata GRM21BR61C106KE15 sit across VOUT and GND. VA1 and VA2 come from the Ethernet page cable-side center taps. VB1 and VB2 come from jack pins 4/5 and 7/8
+- BQ24074 is the RGT VQFN-16. IN is 5V_POE with the 1 µF capacitor. OUT is SYS with the 4.7 µF capacitor. BAT is the cell positive with the 4.7 µF capacitor. ISET is the 1.78 kohm resistor to ground. ILIM is the 1.18 kohm resistor to ground. EN2 is tied to OUT. EN1, CE, and VSS go to ground. TS takes the 10 kohm resistor to ground. ITERM and TMR stay open. CHG and PGOOD each take a 100 kohm pull-up to 3V3. The thermal pad goes to ground
+- The battery header is a JST B2B-PH-K-S. Pin 1 is GND. Pin 2 is BAT. That matches Adafruit PH polarity: looking at the plug from the wire side with the key ridge on top, red is on the left
+- TPS63021 VIN and EN are SYS. VOUT and FB are 3V3. VINA takes the 100 nF capacitor. The XFL4020-152MEC sits between L1 and L2. Two 10 µF capacitors sit at VIN. Three 22 µF capacitors sit at VOUT
+- TPS61023 VIN and EN are SYS. VOUT is 5V_COIL. The XEL4030-102MEC sits between SW and VIN. The 10 µF and 100 nF capacitors sit at VIN. Two 22 µF capacitors sit at VOUT. FB takes the 732 kohm resistor from VOUT and the 100 kohm resistor to ground, with the 220 pF capacitor across the 732 kohm resistor
+- Battery voltage is divided from BAT by two 100 kohm resistors into GPIO1, with 100 nF at the ADC pin
+- The MCU page holds the ESP32-S3-WROOM-1-N16R8, reset and boot switches, native USB, and the GPIO map already recorded
+- The Ethernet page holds the W5500, SM13126PEL, RJHSE-5381, crystal, and the WIZnet analog and digital parts. Cable-side center taps leave that page as POE_VA1 and POE_VA2
+- The Display page holds the JST SM15B-GHS-TB. Pin 1 VCC is 3V3. Pin 2 3V3 stays unused. Pin 3 is GND. Pin 4 MISO is GPIO13. Pin 5 MOSI is GPIO11. Pin 6 SCLK is GPIO12. Pin 7 SD_CS stays unused. Pin 8 LCD_CS is GPIO10 with the 4.7 kohm pull-up. Pin 9 LCD_DC is GPIO9. Pin 10 LCD_RST is GPIO4. Pin 11 LCD_BL is GPIO5 with the 10 kohm pulldown. Pin 12 TP_SDA is GPIO8. Pin 13 TP_SCL is GPIO18. Pin 14 TP_INT is GPIO6. Pin 15 TP_RST is GPIO7
+- The Relays page holds the two G5Q-1A4 DC5 coils, AO3400A drivers, 1N4148WS diodes, and the 1844236 header. R feeds both commons. W is heat normally-open. Y is cool normally-open. C stays isolated from GND
+- The Sensors page holds the SHT45-AD1B, VEML7700, their 100 nF capacitors, and the 4.7 kohm I2C pull-ups
+
 ## Outputs
 
 - Two Omron G5Q-1A4 DC5 relays, exposed individually to Home Assistant
@@ -219,4 +238,5 @@ This repository is the home for the whole design:
 
 These follow from the decisions above. They are not product choices anymore, but they are not fixed parts yet.
 
-- Schematic capture and PCB layout on the 74 × 124 mm outline
+- EasyEDA schematic pages for Power, MCU, Ethernet, Display, Relays, and Sensors
+- EasyEDA PCB layout on the 74 × 124 mm four-layer outline

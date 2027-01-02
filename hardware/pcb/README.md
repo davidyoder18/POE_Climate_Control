@@ -1,8 +1,10 @@
 # PCB
 
-Schematic and board files live here (KiCad project, libraries, and fabrication outputs).
+Schematic and board files live here (EasyEDA project, libraries, and fabrication outputs).
 
 The board outline is 74 × 124 mm, 1.6 mm thick, four layers, with four M3 holes 4 mm in from each corner. Sensors sit on the bottom edge. The RJ45 jack and HVAC header sit on the lower edge. USB-C sits on a side edge. The ESP32-S3 antenna keepout stays clear.
+
+Schematic capture and PCB layout use EasyEDA. The project is `climate-controller`. Schematic pages are Power, MCU, Ethernet, Display, Relays, and Sensors. Net classes are Power, Signal, USB, and Ethernet. Design rules use a four-layer stack: top signal, inner ground, inner power, bottom signal. The Power page connections are recorded in `docs/requirements.md`. EasyEDA project files are not in the tree yet.
 
 The board has to cover:
 
@@ -17,4 +19,4 @@ The board has to cover:
 
 The ESPHome pin map and the portrait LVGL thermostat page for this board are in `firmware/esphome/climate-controller.yaml`.
 
-Commit the design files. Local KiCad caches and lock files are gitignored.
+Commit the design files. Local EasyEDA caches and backup files are gitignored.
