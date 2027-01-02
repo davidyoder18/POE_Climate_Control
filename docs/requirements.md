@@ -171,6 +171,9 @@ The SHT45 is an SHT45-AD1B on the 3.3 V rail. Its typical application places a M
 - AO3400A SOT-23: pin 1 gate, pin 2 source to GND, pin 3 drain. Heat gate is GPIO17 through the 100 ohm resistor, with the 10 kohm pulldown to GND. Cool gate is GPIO21 through the 100 ohm resistor, with the 10 kohm pulldown to GND
 - 1844236 header pins, left to right: 1 R, 2 C, 3 W, 4 Y. C lands on pin 2 and stays isolated from GND
 - The Sensors page holds the SHT45-AD1B, VEML7700, their 100 nF capacitors, and the 4.7 kohm I2C pull-ups
+- SHT45-AD1B DFN, top view: pin 1 SDA, pin 2 SCL, pin 3 VDD, pin 4 VSS. Pin 1 is marked by the filled circle beside SH4. VDD is 3V3 with the 100 nF capacitor to GND. VSS is GND. The center die pad stays unsoldered. I2C address is 0x44
+- VEML7700: pin 1 SCL, pin 2 VDD, pin 3 GND, pin 4 SDA. VDD is 3V3 with the 100 nF capacitor to GND. The optional 10 ohm series resistor and 10 µF capacitor stay off. I2C address is 0x10
+- Shared I2C: SDA is GPIO8 and SCL is GPIO18. One 4.7 kohm pull-up from SDA to 3V3 and one 4.7 kohm pull-up from SCL to 3V3 serve the SHT45, VEML7700, and the display touch bus
 
 ## Outputs
 
